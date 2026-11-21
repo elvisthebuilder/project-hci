@@ -1,0 +1,56 @@
+import { Connection } from "@/types";
+
+export const INITIAL_CONNECTIONS: Connection[] = [
+  {
+    id: "conn-1",
+    userId: "student-1",
+    connectedStudentId: "student-2",
+    status: "accepted",
+    createdAt: "2 weeks ago",
+    initiatorId: "student-2",
+    note: "Hey Kofi! Saw your Next.js project on GitHub, let's connect!",
+  },
+  {
+    id: "conn-2",
+    userId: "student-1",
+    connectedStudentId: "student-3",
+    status: "accepted",
+    createdAt: "3 weeks ago",
+    initiatorId: "student-1",
+  },
+  {
+    id: "conn-3",
+    userId: "student-1",
+    connectedStudentId: "student-6",
+    status: "accepted",
+    createdAt: "1 month ago",
+    initiatorId: "student-6",
+  },
+  {
+    id: "conn-4",
+    userId: "student-1",
+    connectedStudentId: "student-4",
+    status: "pending",
+    createdAt: "Yesterday at 4:15 PM",
+    initiatorId: "student-4",
+    note: "Hi Kofi! Loved your past questions portal. Would love to collaborate on the market forecasting UI or hackathons!",
+  },
+  {
+    id: "conn-5",
+    userId: "student-1",
+    connectedStudentId: "student-7",
+    status: "pending",
+    createdAt: "2 days ago",
+    initiatorId: "student-7",
+    note: "Hello Kofi, we are building the EcoSort telemetry hardware at the Engineering lab and need advice on WebSocket connections.",
+  },
+  {
+    id: "conn-6",
+    userId: "student-1",
+    connectedStudentId: "student-5",
+    status: "pending",
+    createdAt: "3 days ago",
+    initiatorId: "student-1",
+    note: "Hi Kwabena, want to connect regarding security audits for our campus app.",
+  },
+];
