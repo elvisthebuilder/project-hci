@@ -28,7 +28,7 @@ export default function HomePage() {
       {/* Main Viewport Container with Smooth Native Sliding Transition */}
       <div className="w-full max-w-sm flex-1 overflow-hidden relative">
         <div
-          className="flex w-[200%] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="flex w-[200%] h-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{
             transform: activeTab === "match" ? "translateX(0%)" : "translateX(-50%)",
           }}
