@@ -23,6 +23,7 @@ import {
   Plus,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ExternalLink,
 } from "lucide-react";
 
@@ -56,12 +57,19 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const [vouchedIds, setVouchedIds] = useState<string[]>([]);
   const [showVouchToast, setShowVouchToast] = useState(false);
 
+  const [isCardExpanded, setIsCardExpanded] = useState(false);
+
   // Story Viewer state
   const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
   const [storyProgress, setStoryProgress] = useState(0);
   const [storyReplyText, setStoryReplyText] = useState("");
   const [storyReplySuccess, setStoryReplySuccess] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+
+  // Instagram-style swipe-down to dismiss gesture
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [isDraggingDown, setIsDraggingDown] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -188,6 +196,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
 
   const handleSkip = () => {
     setDirection("left");
+    setIsCardExpanded(false);
     setTimeout(() => {
       setCurrentIndex((prev) => (prev + 1) % matchCandidates.length);
       setDirection(null);
@@ -354,36 +363,72 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
                 </h2>
                 <CheckCircle2 className="w-4 h-4 text-blue-400 fill-blue-400/20" />
               </div>
-              <p className="text-xs text-neutral-200 line-clamp-1 mt-0.5">
+
+              {/* Just One Line text below their name */}
+              <p className="text-xs text-neutral-200 truncate mt-0.5 drop-shadow-sm select-none">
                 {currentProdigy.headline}
               </p>
-              <div className="flex items-center gap-2 mt-1 text-[11px] text-neutral-300">
-                <span>{currentProdigy.programme.replace("BSc ", "")}</span>
-                <span>•</span>
-                <span className="text-emerald-400 font-medium">
-                  {currentProdigy.availability}
+
+              {/* See More Toggle Button */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsCardExpanded((prev) => !prev);
+                }}
+                className="text-[11px] font-semibold text-white/95 hover:text-white flex items-center gap-1 mt-1 transition-colors drop-shadow-sm select-none"
+              >
+                <span className="underline underline-offset-2">
+                  {isCardExpanded ? "See less" : "See more"}
                 </span>
-              </div>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform duration-200 ${
+                    isCardExpanded ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
             </div>
 
-            {/* Proof of Work Highlight Pill */}
-            {currentProdigy.portfolio.length > 0 && (
-              <div className="p-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/15 text-xs text-neutral-200">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-0.5">
-                  Proof of Work
-                </span>
-                <span className="font-semibold text-white truncate block">
-                  {currentProdigy.portfolio[0].title}
-                </span>
+            {/* Encapsulated Extra Content (shows programme, bio & proof of work) */}
+            {isCardExpanded && (
+              <div className="flex flex-col gap-2 p-2.5 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/15 animate-in fade-in slide-in-from-bottom-2 duration-200 max-h-44 overflow-y-auto no-scrollbar">
+                <div className="flex items-center justify-between text-[11px] text-neutral-300">
+                  <span className="font-medium text-white">
+                    {currentProdigy.programme.replace("BSc ", "")}
+                  </span>
+                  <span className="text-emerald-400 font-semibold">
+                    {currentProdigy.availability}
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-neutral-200 leading-relaxed">
+                  {currentProdigy.bio}
+                </p>
+
+                {currentProdigy.portfolio.length > 0 && (
+                  <div className="pt-1.5 border-t border-white/10 text-xs text-neutral-200">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400 block mb-0.5">
+                      Proof of Work
+                    </span>
+                    <span className="font-semibold text-white truncate block">
+                      {currentProdigy.portfolio[0].title}
+                    </span>
+                    {currentProdigy.portfolio[0].description && (
+                      <span className="text-[10px] text-neutral-300 block line-clamp-2 mt-0.5">
+                        {currentProdigy.portfolio[0].description}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Top Skill Badges */}
-            <div className="flex flex-wrap gap-1">
+            {/* Major Skills (EXCLUDED from see more, and capsuled with card rounded style) */}
+            <div className="flex flex-wrap gap-1.5">
               {currentProdigy.skills.slice(0, 3).map((skill) => (
                 <span
                   key={skill.id}
-                  className="text-[10px] bg-black/40 backdrop-blur-md border border-white/20 text-white px-2 py-0.5 rounded-md font-medium"
+                  className="text-[10px] bg-black/50 backdrop-blur-md border border-white/20 text-white px-3 py-1 rounded-full font-medium shadow-sm"
                 >
                   {skill.name}
                 </span>
@@ -459,26 +504,59 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         </div>
       )}
 
-      {/* Full-Screen Instagram-Style Story Viewer rendered via Portal outside container constraints */}
+      {/* Full-Screen Instagram-Style Story Viewer — Portal so it covers the app header entirely */}
       {isMounted && activeStoryIndex !== null && createPortal(
-        <div className="fixed inset-0 z-[99999] bg-neutral-950 flex flex-col justify-between p-0 select-none animate-in fade-in duration-150 w-screen h-[100dvh] overflow-hidden">
+        <div
+          className="fixed inset-0 z-[99999] w-screen h-[100dvh] overflow-hidden select-none"
+          style={{
+            transform: isDraggingDown ? `translateY(${dragOffsetY}px)` : "translateY(0px)",
+            transition: isDraggingDown ? "none" : "transform 0.3s cubic-bezier(0.16,1,0.3,1)",
+            opacity: isDraggingDown ? Math.max(0.4, 1 - dragOffsetY / 300) : 1,
+          }}
+          onTouchStart={(e) => {
+            setTouchStartY(e.touches[0].clientY);
+            setIsDraggingDown(false);
+            setDragOffsetY(0);
+          }}
+          onTouchMove={(e) => {
+            if (touchStartY === null) return;
+            const dy = e.touches[0].clientY - touchStartY;
+            if (dy > 0) {
+              setIsDraggingDown(true);
+              setDragOffsetY(dy);
+            }
+          }}
+          onTouchEnd={() => {
+            if (dragOffsetY > 90) {
+              // threshold met — dismiss
+              setActiveStoryIndex(null);
+            }
+            setIsDraggingDown(false);
+            setDragOffsetY(0);
+            setTouchStartY(null);
+          }}
+        >
+          {/* Pull-down indicator pill */}
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 w-10 h-1 rounded-full bg-white/40" />
+
           {/* Background Story Image */}
-          <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 z-0 bg-black">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={campusStories[activeStoryIndex].storyImage}
               alt="Story"
               className="w-full h-full object-cover select-none"
+              draggable={false}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-black/80" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-black/70" />
           </div>
 
-          {/* Top Header: Story Bars + Student Info + Close */}
-          <div className="relative z-20 pt-4 sm:pt-6 px-4 pb-2 flex flex-col gap-3 max-w-md mx-auto w-full">
-            {/* Progress Bar Segments */}
+          {/* Top: Story Progress Bars + Profile Info + Close */}
+          <div className="relative z-20 pt-8 px-4 pb-2 flex flex-col gap-2.5 max-w-md mx-auto w-full">
+            {/* Progress Bars */}
             <div className="flex items-center gap-1.5 w-full">
               {campusStories.map((_, i) => (
-                <div key={i} className="flex-1 h-1 rounded-full bg-white/30 overflow-hidden">
+                <div key={i} className="flex-1 h-[3px] rounded-full bg-white/30 overflow-hidden">
                   <div
                     className="h-full bg-white transition-all duration-75"
                     style={{
@@ -494,51 +572,47 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               ))}
             </div>
 
-            {/* Profile Info & Close Button */}
-            <div className="flex items-center justify-between text-white mt-1">
+            {/* Profile row */}
+            <div className="flex items-center justify-between text-white">
               <div className="flex items-center gap-2.5">
                 <Avatar
                   src={campusStories[activeStoryIndex].avatarUrl}
                   alt={campusStories[activeStoryIndex].name}
                   size="sm"
-                  className="ring-2 ring-white/80"
+                  className="ring-2 ring-white/80 shadow-lg"
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="font-bold text-sm text-white">
                       {campusStories[activeStoryIndex].name}
                     </span>
-                    <span className="text-[11px] text-white/70">
-                      • {campusStories[activeStoryIndex].timeAgo}
+                    <span className="text-[11px] text-white/60">
+                      · {campusStories[activeStoryIndex].timeAgo}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
+                  <div className="flex items-center gap-1 mt-0.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/gctu-logo.png"
-                      alt="GCTU Crest"
-                      className="w-3.5 h-3.5 object-contain"
-                    />
-                    <span className="text-[11px] text-amber-300 font-medium">
-                      {campusStories[activeStoryIndex].tag} Build
+                    <img src="/gctu-logo.png" alt="GCTU" className="w-3 h-3 object-contain" />
+                    <span className="text-[10px] text-amber-300 font-semibold">
+                      {campusStories[activeStoryIndex].tag}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Close Button */}
+              {/* Close (X) */}
               <button
                 onClick={() => setActiveStoryIndex(null)}
-                className="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 active:scale-90 transition-all border border-white/20"
+                className="w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center active:scale-90 transition-transform border border-white/15"
                 aria-label="Close Story"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
           </div>
 
-          {/* Left/Right Tap Zones for Story Navigation */}
-          <div className="absolute inset-y-24 inset-x-0 z-10 flex">
+          {/* Left / Right invisible tap zones (above the bottom card) */}
+          <div className="absolute z-10" style={{ top: 110, bottom: 220, left: 0, right: 0, display: "flex" }}>
             <button
               className="w-2/5 h-full opacity-0"
               onClick={() => {
@@ -563,25 +637,24 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             />
           </div>
 
-          {/* Bottom Caption & Reply Bar */}
-          <div className="relative z-20 p-4 pb-8 sm:pb-10 max-w-md mx-auto w-full flex flex-col gap-3">
-            <div className="bg-black/60 backdrop-blur-xl p-4 rounded-2xl border border-white/15 text-white shadow-2xl">
-              <h3 className="font-bold text-sm sm:text-base tracking-tight text-white mb-1.5">
+          {/* Bottom Caption + Reply */}
+          <div className="relative z-20 p-4 pb-10 max-w-md mx-auto w-full flex flex-col gap-3">
+            <div className="bg-black/65 backdrop-blur-2xl p-4 rounded-2xl border border-white/15 text-white shadow-2xl">
+              <h3 className="font-bold text-sm tracking-tight text-white mb-1.5 leading-snug">
                 {campusStories[activeStoryIndex].headline}
               </h3>
-              <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
+              <p className="text-xs text-neutral-300 leading-relaxed">
                 {campusStories[activeStoryIndex].detail}
               </p>
             </div>
 
-            {/* Quick Reply Form */}
             <form onSubmit={handleSendStoryReply} className="flex items-center gap-2">
               <input
                 type="text"
                 value={storyReplyText}
                 onChange={(e) => setStoryReplyText(e.target.value)}
                 placeholder={`Reply to ${campusStories[activeStoryIndex].name}...`}
-                className="flex-1 bg-white/15 backdrop-blur-md border border-white/25 rounded-full px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-white"
+                className="flex-1 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-4 py-2.5 text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-white/50"
               />
               <button
                 type="submit"
@@ -594,7 +667,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
 
             {storyReplySuccess && (
               <div className="text-center text-xs text-emerald-400 font-semibold animate-in fade-in">
-                Reply delivered to messages!
+                Reply sent!
               </div>
             )}
           </div>
