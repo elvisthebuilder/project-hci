@@ -47,32 +47,29 @@ export const AppShell: React.FC<AppShellProps> = ({ children, showSidebar = true
         </main>
       </div>
 
-      {/* Mobile Sticky Bottom Navigation for fast student switching on phones */}
+      {/* Mobile Floating Fluid Glass Bottom Navigation */}
       {!isPublicLanding && !isAuthPage && isAuthenticated && (
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 py-1.5 px-3 flex items-center justify-around">
-          {mobileTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = pathname === tab.href;
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={`flex flex-col items-center gap-0.5 p-1 relative text-[10px] font-semibold transition-colors ${
-                  isActive ? "text-blue-600" : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <div className="relative">
-                  <Icon className="w-4 h-4" />
-                  {tab.badge !== undefined && (
-                    <span className="absolute -top-1 -right-2 w-3.5 h-3.5 bg-blue-600 text-white rounded-full text-[9px] flex items-center justify-center font-bold">
-                      {tab.badge}
-                    </span>
-                  )}
-                </div>
-                <span>{tab.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 select-none">
+          <div className="relative w-64 p-1 rounded-full bg-white/75 backdrop-blur-2xl border border-white/80 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.18),0_4px_16px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] flex items-center">
+            {mobileTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = pathname === tab.href;
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-medium transition-all duration-200 active:scale-95 ${
+                    isActive
+                      ? "bg-neutral-900 text-white font-semibold shadow-sm"
+                      : "text-neutral-500 hover:text-neutral-900"
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : "text-neutral-400"}`} />
+                  <span>{tab.label}</span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
       )}
 
