@@ -266,20 +266,20 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const isVouched = vouchedIds.includes(currentProdigy.id);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-24">
+    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-20 sm:pb-24 flex-1 h-full justify-between">
       {/* Campus Stories Bar with Hidden Scrollbar */}
-      <div className="w-full mb-3.5">
+      <div className="w-full shrink-0 mb-2 sm:mb-3">
         <div
-          className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar select-none"
+          className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-1 no-scrollbar select-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {/* User's Own Story Circle */}
           <div className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group">
             <div className="relative">
-              <div className="w-14 h-14 rounded-full p-0.5 border border-dashed border-neutral-300 group-hover:border-neutral-500 transition-colors flex items-center justify-center">
-                <Avatar src={currentUser.avatarUrl} alt={currentUser.fullName} size="md" />
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-0.5 border border-dashed border-neutral-300 group-hover:border-neutral-500 transition-colors flex items-center justify-center">
+                <Avatar src={currentUser.avatarUrl} alt={currentUser.fullName} size="sm" />
               </div>
-              <div className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-neutral-900 text-white flex items-center justify-center ring-2 ring-white">
+              <div className="absolute bottom-0 right-0 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-neutral-900 text-white flex items-center justify-center ring-2 ring-white">
                 <Plus className="w-2.5 h-2.5" />
               </div>
             </div>
@@ -296,12 +296,12 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               }}
               className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group focus:outline-none"
             >
-              <div className="w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-amber-500 via-rose-500 to-blue-600 group-active:scale-95 transition-transform flex items-center justify-center">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-0.5 bg-gradient-to-tr from-amber-500 via-rose-500 to-blue-600 group-active:scale-95 transition-transform flex items-center justify-center">
                 <div className="w-full h-full rounded-full p-0.5 bg-white flex items-center justify-center">
-                  <Avatar src={story.avatarUrl} alt={story.name} size="md" />
+                  <Avatar src={story.avatarUrl} alt={story.name} size="sm" />
                 </div>
               </div>
-              <span className="text-[10px] text-neutral-800 font-medium truncate max-w-[56px]">
+              <span className="text-[10px] text-neutral-800 font-medium truncate max-w-[52px] sm:max-w-[56px]">
                 {story.name}
               </span>
             </button>
@@ -309,9 +309,9 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         </div>
       </div>
 
-      {/* Main Prodigy Card Container with Image Background & Increased Height */}
+      {/* Main Prodigy Card Container with Dynamic Responsive Viewport Sizing */}
       <div
-        className={`relative w-full mb-6 transition-all duration-300 ${
+        className={`relative w-full flex-1 max-h-[58vh] sm:max-h-[62vh] min-h-[380px] mb-4 sm:mb-5 transition-all duration-300 ${
           direction === "left"
             ? "-translate-x-12 opacity-0 rotate-[-3deg]"
             : direction === "right"
@@ -319,7 +319,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             : "translate-x-0 opacity-100 rotate-0"
         }`}
       >
-        <div className="relative w-full h-[450px] sm:h-[470px] rounded-[32px] overflow-hidden border border-neutral-200/90 shadow-md">
+        <div className="relative w-full h-full rounded-[28px] sm:rounded-[32px] overflow-hidden border border-neutral-200/90 shadow-md">
           {/* Background Full Image */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

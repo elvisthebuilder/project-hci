@@ -63,7 +63,7 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
   const restList = sortedStudents.slice(1);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-24 pt-1">
+    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-24 pt-1 h-full overflow-y-auto no-scrollbar">
       {/* Editorial Header */}
       <div className="w-full flex items-center justify-between mb-3 px-1">
         <div>

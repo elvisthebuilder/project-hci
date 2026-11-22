@@ -10,10 +10,10 @@ export default function HomePage() {
 
   return (
     <div className="h-[100dvh] bg-neutral-50/50 flex flex-col items-center overflow-hidden">
-      {/* Top Header: Little large calligraphed title closer to the top with breathing room below */}
-      <header className="w-full max-w-sm pt-2 sm:pt-3 pb-5 sm:pb-6 px-4 flex items-center justify-center">
+      {/* Top Header: Responsive scaling title */}
+      <header className="w-full max-w-sm shrink-0 pt-2 pb-2 sm:pb-3 px-4 flex items-center justify-center">
         <h1
-          className="text-3xl sm:text-[34px] text-neutral-900 tracking-wide select-none transition-transform"
+          className="text-2xl sm:text-3xl text-neutral-900 tracking-wide select-none transition-transform"
           style={{
             fontFamily:
               "'Snell Roundhand', 'Brush Script MT', 'Caveat', 'Dancing Script', 'Playfair Display', Georgia, cursive, serif",
@@ -54,8 +54,8 @@ export default function HomePage() {
       </div>
 
       {/* Floating Fluid Glass Bottom Navigation (Strictly 2 Tabs) */}
-      <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 select-none">
-        <div className="relative w-64 p-1 rounded-full bg-white/75 backdrop-blur-2xl border border-white/80 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.18),0_4px_16px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] flex items-center">
+      <nav className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 select-none">
+        <div className="relative w-56 sm:w-64 p-1 rounded-full bg-white/75 backdrop-blur-2xl border border-white/80 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.18),0_4px_16px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] flex items-center">
           {/* Fluid Sliding Background Pill */}
           <div
             className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-neutral-900 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
