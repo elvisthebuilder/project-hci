@@ -63,9 +63,9 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
   const restList = sortedStudents.slice(1);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-3 pb-24 pt-3 h-full overflow-y-auto no-scrollbar">
+    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-3 pb-24 pt-1 h-full overflow-y-auto no-scrollbar">
       {/* Centered Editorial Header with Clean Badge and Spacing */}
-      <div className="w-full flex flex-col items-center text-center mb-4 px-1">
+      <div className="w-full shrink-0 flex flex-col items-center text-center mb-3 px-1">
         <div className="flex items-center gap-1.5 justify-center mb-0.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/gctu-logo.png" alt="GCTU Crest" className="w-4 h-4 object-contain rounded-xs" />
@@ -79,15 +79,15 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
         
         <button
           onClick={() => setIsSbInfoOpen(true)}
-          className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 px-3 py-1 rounded-full bg-white border border-neutral-200/80 shadow-2xs hover:bg-neutral-50 transition-colors"
+          className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 px-3 py-1 rounded-full bg-white border border-neutral-200/80 shadow-2xs hover:bg-neutral-50 transition-colors"
         >
           <Award className="w-3 h-3 text-amber-500" />
           <span>How SB Works</span>
         </button>
       </div>
 
-      {/* Category Pills Filter Bar */}
-      <div className="w-full overflow-x-auto pb-2.5 mb-2 flex items-center gap-2 no-scrollbar px-0.5">
+      {/* Category Pills Filter Bar - explicit shrink-0 and visible padding */}
+      <div className="w-full shrink-0 overflow-x-auto py-1 mb-3 flex items-center gap-2 no-scrollbar px-1">
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat;
           const label =
@@ -121,9 +121,9 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
         })}
       </div>
 
-      {/* Featured #01 Prodigy Podium Card */}
+      {/* Featured #01 Prodigy Podium Card - explicit shrink-0 */}
       {top1 && (
-        <div className="relative w-full bg-neutral-950 text-white rounded-[26px] p-4 sm:p-5 mb-4 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.25)] border border-neutral-800/90 overflow-hidden group">
+        <div className="relative w-full shrink-0 bg-neutral-950 text-white rounded-[26px] p-4 sm:p-5 mb-4 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.25)] border border-neutral-800/90 overflow-hidden group">
           {/* Subtle Ambient Radial Lighting */}
           <div
             className="absolute inset-0 opacity-25 pointer-events-none"
