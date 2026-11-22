@@ -310,16 +310,16 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
       </div>
 
       {/* Main Prodigy Card Container with Image Background & Increased Height */}
-      <div className="relative w-full mb-6">
-        <div
-          className={`relative w-full h-[450px] sm:h-[470px] rounded-[32px] overflow-hidden border border-neutral-200/90 shadow-md transition-all duration-300 ${
-            direction === "left"
-              ? "-translate-x-12 opacity-0 rotate-[-3deg]"
-              : direction === "right"
-              ? "translate-x-12 opacity-0 rotate-[3deg]"
-              : "translate-x-0 opacity-100 rotate-0"
-          }`}
-        >
+      <div
+        className={`relative w-full mb-6 transition-all duration-300 ${
+          direction === "left"
+            ? "-translate-x-12 opacity-0 rotate-[-3deg]"
+            : direction === "right"
+            ? "translate-x-12 opacity-0 rotate-[3deg]"
+            : "translate-x-0 opacity-100 rotate-0"
+        }`}
+      >
+        <div className="relative w-full h-[450px] sm:h-[470px] rounded-[32px] overflow-hidden border border-neutral-200/90 shadow-md">
           {/* Background Full Image */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -389,32 +389,33 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               </button>
             </div>
 
-            {/* Encapsulated Extra Content (shows programme, bio & proof of work) */}
+            {/* Expanded content — flows bare like the rest, no card */}
             {isCardExpanded && (
-              <div className="flex flex-col gap-2 p-2.5 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/15 animate-in fade-in slide-in-from-bottom-2 duration-200 max-h-44 overflow-y-auto no-scrollbar">
-                <div className="flex items-center justify-between text-[11px] text-neutral-300">
-                  <span className="font-medium text-white">
+              <div className="flex flex-col gap-1.5 animate-in fade-in slide-in-from-bottom-1 duration-200">
+                <div className="flex items-center gap-2 text-[11px] text-neutral-300">
+                  <span className="font-medium text-white/90">
                     {currentProdigy.programme.replace("BSc ", "")}
                   </span>
+                  <span className="text-white/30">·</span>
                   <span className="text-emerald-400 font-semibold">
                     {currentProdigy.availability}
                   </span>
                 </div>
 
-                <p className="text-[11px] text-neutral-200 leading-relaxed">
+                <p className="text-[11px] text-neutral-200 leading-relaxed drop-shadow-sm">
                   {currentProdigy.bio}
                 </p>
 
                 {currentProdigy.portfolio.length > 0 && (
-                  <div className="pt-1.5 border-t border-white/10 text-xs text-neutral-200">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400 block mb-0.5">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-400">
                       Proof of Work
                     </span>
-                    <span className="font-semibold text-white truncate block">
+                    <span className="text-[11px] font-semibold text-white drop-shadow-sm">
                       {currentProdigy.portfolio[0].title}
                     </span>
                     {currentProdigy.portfolio[0].description && (
-                      <span className="text-[10px] text-neutral-300 block line-clamp-2 mt-0.5">
+                      <span className="text-[10px] text-neutral-300 line-clamp-2">
                         {currentProdigy.portfolio[0].description}
                       </span>
                     )}

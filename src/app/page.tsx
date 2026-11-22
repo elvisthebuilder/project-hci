@@ -9,7 +9,7 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<"match" | "rankings">("match");
 
   return (
-    <div className="min-h-screen bg-neutral-50/50 flex flex-col items-center overflow-x-hidden">
+    <div className="h-[100dvh] bg-neutral-50/50 flex flex-col items-center overflow-hidden">
       {/* Top Header: Little large calligraphed title closer to the top with breathing room below */}
       <header className="w-full max-w-sm pt-2 sm:pt-3 pb-5 sm:pb-6 px-4 flex items-center justify-center">
         <h1
