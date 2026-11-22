@@ -369,24 +369,20 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
                 {currentProdigy.headline}
               </p>
 
-              {/* See More Toggle Button */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsCardExpanded((prev) => !prev);
-                }}
-                className="text-[11px] font-semibold text-white/95 hover:text-white flex items-center gap-1 mt-1 transition-colors drop-shadow-sm select-none"
-              >
-                <span className="underline underline-offset-2">
-                  {isCardExpanded ? "See less" : "See more"}
-                </span>
-                <ChevronDown
-                  className={`w-3 h-3 transition-transform duration-200 ${
-                    isCardExpanded ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
+              {/* See More Toggle Button (only when collapsed) */}
+              {!isCardExpanded && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsCardExpanded(true);
+                  }}
+                  className="text-[11px] font-semibold text-white/95 hover:text-white flex items-center gap-1 mt-1 transition-colors drop-shadow-sm select-none"
+                >
+                  <span className="underline underline-offset-2">See more</span>
+                  <ChevronDown className="w-3 h-3" />
+                </button>
+              )}
             </div>
 
             {/* Expanded content — flows bare like the rest, no card */}
@@ -421,6 +417,19 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
                     )}
                   </div>
                 )}
+
+                {/* See Less button placed at the bottom of the revealed text */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsCardExpanded(false);
+                  }}
+                  className="text-[11px] font-semibold text-white/95 hover:text-white flex items-center gap-1 mt-0.5 transition-colors drop-shadow-sm select-none self-start"
+                >
+                  <span className="underline underline-offset-2">See less</span>
+                  <ChevronDown className="w-3 h-3 rotate-180" />
+                </button>
               </div>
             )}
 
