@@ -640,11 +640,11 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
 
           {/* Bottom Caption + Reply (pinned to bottom) */}
           <div className="relative z-20 p-4 pb-8 sm:pb-10 max-w-md mx-auto w-full flex flex-col gap-3 mt-auto">
-            <div className="bg-black/65 backdrop-blur-2xl p-4 rounded-2xl border border-white/15 text-white shadow-2xl">
-              <h3 className="font-bold text-sm tracking-tight text-white mb-1.5 leading-snug">
+            <div className="flex flex-col gap-1 text-white px-1">
+              <h3 className="font-bold text-sm sm:text-base tracking-tight text-white leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                 {campusStories[activeStoryIndex].headline}
               </h3>
-              <p className="text-xs text-neutral-300 leading-relaxed">
+              <p className="text-xs text-neutral-200 leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
                 {campusStories[activeStoryIndex].detail}
               </p>
             </div>
