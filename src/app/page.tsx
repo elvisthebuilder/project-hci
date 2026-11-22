@@ -11,7 +11,7 @@ export default function HomePage() {
   return (
     <div className="h-[100dvh] bg-neutral-50/50 flex flex-col items-center overflow-hidden">
       {/* Top Header: Responsive scaling title */}
-      <header className="w-full max-w-sm shrink-0 pt-2 pb-2 sm:pb-3 px-4 flex items-center justify-center">
+      <header className="w-full max-w-sm shrink-0 pt-1 pb-1 px-4 flex items-center justify-center">
         <h1
           className="text-2xl sm:text-3xl text-neutral-900 tracking-wide select-none transition-transform"
           style={{

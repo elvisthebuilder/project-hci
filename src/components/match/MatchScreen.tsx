@@ -266,9 +266,9 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const isVouched = vouchedIds.includes(currentProdigy.id);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-20 sm:pb-24 flex-1 h-full justify-between">
+    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-20 sm:pb-24 flex-1 h-full">
       {/* Campus Stories Bar with Hidden Scrollbar */}
-      <div className="w-full shrink-0 mb-2 sm:mb-3">
+      <div className="w-full shrink-0 mb-2">
         <div
           className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-1 no-scrollbar select-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
