@@ -266,7 +266,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const isVouched = vouchedIds.includes(currentProdigy.id);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-28 h-full overflow-y-auto no-scrollbar">
+    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-20">
       {/* Campus Stories Bar with Hidden Scrollbar */}
       <div className="w-full shrink-0 mb-2">
         <div
@@ -309,9 +309,9 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         </div>
       </div>
 
-      {/* Main Prodigy Card Container with Dynamic Responsive Viewport Sizing */}
+      {/* Main Prodigy Card Container */}
       <div
-        className={`relative w-full flex-1 max-h-[58vh] sm:max-h-[62vh] min-h-[380px] mb-4 sm:mb-5 transition-all duration-300 ${
+        className={`relative w-full h-[470px] sm:h-[490px] mb-5 transition-all duration-300 ${
           direction === "left"
             ? "-translate-x-12 opacity-0 rotate-[-3deg]"
             : direction === "right"

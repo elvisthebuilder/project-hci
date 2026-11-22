@@ -35,7 +35,7 @@ export default function HomePage() {
         >
           {/* Match Screen Viewport */}
           <div
-            className={`w-1/2 transition-opacity duration-300 ease-out ${
+            className={`w-1/2 h-full overflow-y-auto no-scrollbar transition-opacity duration-300 ease-out ${
               activeTab === "match" ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
           >
@@ -44,7 +44,7 @@ export default function HomePage() {
 
           {/* Rankings Screen Viewport */}
           <div
-            className={`w-1/2 transition-opacity duration-300 ease-out ${
+            className={`w-1/2 h-full overflow-y-auto no-scrollbar transition-opacity duration-300 ease-out ${
               activeTab === "rankings" ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
           >
