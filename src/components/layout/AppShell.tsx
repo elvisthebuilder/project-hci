@@ -33,9 +33,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children, showSidebar = true
   }[] = [
     { label: "Match", href: "/", icon: Zap },
     { label: "Rankings", href: "/rankings", icon: Trophy },
-    { label: "Discover", href: "/discover", icon: Compass },
-    { label: "Projects", href: "/projects", icon: Layers },
-    { label: "Messages", href: "/messages", icon: MessageSquare, badge: pendingCount > 0 ? pendingCount : undefined },
   ];
 
   return (
