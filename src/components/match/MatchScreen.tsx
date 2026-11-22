@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { StudentProfile } from "@/types";
 import { useApp } from "@/context/AppContext";
@@ -60,6 +61,23 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const [storyProgress, setStoryProgress] = useState(0);
   const [storyReplyText, setStoryReplyText] = useState("");
   const [storyReplySuccess, setStoryReplySuccess] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Lock body scroll when Story Viewer is open
+  useEffect(() => {
+    if (activeStoryIndex !== null) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [activeStoryIndex]);
 
   // Campus Stories Mock Data
   const campusStories: CampusStory[] = [
@@ -317,10 +335,12 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               <span>{currentProdigy.academicLevel}</span>
             </div>
 
-            {/* Formatted SB Score (e.g. 2.5k SB) */}
-            <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-md border border-amber-400/40 text-amber-300 px-3 py-1 rounded-full text-xs font-semibold font-mono shadow-sm">
-              <Award className="w-3.5 h-3.5 text-amber-400" />
-              <span>{formatSB(currentProdigy.sbPoints)}</span>
+            {/* Formatted SB Score: No card around it, number bigger than icon */}
+            <div className="flex items-center gap-1.5 text-amber-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+              <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="text-base sm:text-lg font-bold font-mono tracking-tight text-amber-300 leading-none">
+                {formatSB(currentProdigy.sbPoints)}
+              </span>
             </div>
           </div>
 
@@ -370,43 +390,43 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               ))}
             </div>
 
-            {/* Bottom Actions Row: Left Skip | Center Cutout Gap | Right Video */}
+            {/* Bottom Actions Row: Left Video | Center Cutout Gap | Right Next/Skip Arrow */}
             <div className="flex items-center justify-between pt-1 px-1">
-              {/* Skip Button on Left */}
-              <button
-                onClick={handleSkip}
-                className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm"
-                title="Pass"
-                aria-label="Skip"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              {/* Instant Video Button on Right */}
+              {/* Instant Video Button on Left */}
               <button
                 onClick={() => setIsVideoModalOpen(true)}
-                className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm"
+                className="w-11 h-11 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/25 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm"
                 title="Instant Video Call"
                 aria-label="Video Call"
               >
-                <Video className="w-4 h-4 text-neutral-200" />
+                <Video className="w-5 h-5 text-neutral-100" />
+              </button>
+
+              {/* Skip / Next Button on Right (Arrow icon) */}
+              <button
+                onClick={handleSkip}
+                className="w-11 h-11 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/25 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm"
+                title="Next Prodigy"
+                aria-label="Next Prodigy"
+              >
+                <ArrowRight className="w-5 h-5 text-neutral-100" />
               </button>
             </div>
           </div>
 
           {/* Semicircular Cutout Notch Scoop at Bottom Center */}
-          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-neutral-50/50 border border-neutral-200/90 pointer-events-none z-10" />
+          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-neutral-50 border border-neutral-200/90 pointer-events-none z-10" />
         </div>
 
         {/* Floating Round Black Plus Connect Button centered in the Cutout Scoop */}
         <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20">
           <button
             onClick={handleConnect}
-            className="w-12 h-12 rounded-full bg-neutral-950 text-white hover:bg-neutral-800 shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex items-center justify-center border border-neutral-800 active:scale-90 transition-transform"
+            className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-neutral-950 text-white hover:bg-neutral-800 shadow-[0_10px_25px_rgba(0,0,0,0.4),0_0_0_4px_#f9fafb] flex items-center justify-center active:scale-90 transition-transform"
             title="Connect with student"
             aria-label="Connect"
           >
-            <Plus className="w-6 h-6 stroke-[2.5]" />
+            <Plus className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.5]" />
           </button>
         </div>
       </div>
@@ -439,26 +459,26 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         </div>
       )}
 
-      {/* Full-Screen Instagram-Style Story Viewer */}
-      {activeStoryIndex !== null && (
-        <div className="fixed inset-0 z-[100] bg-black flex flex-col justify-between p-0 select-none animate-in fade-in duration-150">
+      {/* Full-Screen Instagram-Style Story Viewer rendered via Portal outside container constraints */}
+      {isMounted && activeStoryIndex !== null && createPortal(
+        <div className="fixed inset-0 z-[99999] bg-neutral-950 flex flex-col justify-between p-0 select-none animate-in fade-in duration-150 w-screen h-[100dvh] overflow-hidden">
           {/* Background Story Image */}
           <div className="absolute inset-0 z-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={campusStories[activeStoryIndex].storyImage}
               alt="Story"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover select-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/70" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-black/80" />
           </div>
 
           {/* Top Header: Story Bars + Student Info + Close */}
-          <div className="relative z-20 pt-4 px-4 pb-2 flex flex-col gap-3">
+          <div className="relative z-20 pt-4 sm:pt-6 px-4 pb-2 flex flex-col gap-3 max-w-md mx-auto w-full">
             {/* Progress Bar Segments */}
-            <div className="flex items-center gap-1 w-full">
+            <div className="flex items-center gap-1.5 w-full">
               {campusStories.map((_, i) => (
-                <div key={i} className="flex-1 h-0.5 rounded-full bg-white/30 overflow-hidden">
+                <div key={i} className="flex-1 h-1 rounded-full bg-white/30 overflow-hidden">
                   <div
                     className="h-full bg-white transition-all duration-75"
                     style={{
@@ -475,33 +495,41 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             </div>
 
             {/* Profile Info & Close Button */}
-            <div className="flex items-center justify-between text-white">
+            <div className="flex items-center justify-between text-white mt-1">
               <div className="flex items-center gap-2.5">
                 <Avatar
                   src={campusStories[activeStoryIndex].avatarUrl}
                   alt={campusStories[activeStoryIndex].name}
                   size="sm"
-                  className="ring-1 ring-white/60"
+                  className="ring-2 ring-white/80"
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-xs text-white">
+                    <span className="font-bold text-sm text-white">
                       {campusStories[activeStoryIndex].name}
                     </span>
-                    <span className="text-[10px] text-white/70">
+                    <span className="text-[11px] text-white/70">
                       • {campusStories[activeStoryIndex].timeAgo}
                     </span>
                   </div>
-                  <span className="text-[10px] text-amber-300 font-medium">
-                    {campusStories[activeStoryIndex].tag} Build
-                  </span>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/gctu-logo.png"
+                      alt="GCTU Crest"
+                      className="w-3.5 h-3.5 object-contain"
+                    />
+                    <span className="text-[11px] text-amber-300 font-medium">
+                      {campusStories[activeStoryIndex].tag} Build
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {/* Close Button */}
               <button
                 onClick={() => setActiveStoryIndex(null)}
-                className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 transition-colors"
+                className="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 active:scale-90 transition-all border border-white/20"
                 aria-label="Close Story"
               >
                 <X className="w-5 h-5" />
@@ -510,9 +538,9 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
           </div>
 
           {/* Left/Right Tap Zones for Story Navigation */}
-          <div className="absolute inset-y-20 inset-x-0 z-10 flex">
+          <div className="absolute inset-y-24 inset-x-0 z-10 flex">
             <button
-              className="w-1/2 h-full opacity-0"
+              className="w-2/5 h-full opacity-0"
               onClick={() => {
                 if (activeStoryIndex > 0) {
                   setActiveStoryIndex(activeStoryIndex - 1);
@@ -522,7 +550,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               aria-label="Previous Story"
             />
             <button
-              className="w-1/2 h-full opacity-0"
+              className="w-3/5 h-full opacity-0"
               onClick={() => {
                 if (activeStoryIndex < campusStories.length - 1) {
                   setActiveStoryIndex(activeStoryIndex + 1);
@@ -536,12 +564,12 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
           </div>
 
           {/* Bottom Caption & Reply Bar */}
-          <div className="relative z-20 p-4 pb-8 max-w-sm mx-auto w-full flex flex-col gap-3">
-            <div className="bg-black/50 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 text-white">
-              <h3 className="font-bold text-sm tracking-tight text-white mb-1">
+          <div className="relative z-20 p-4 pb-8 sm:pb-10 max-w-md mx-auto w-full flex flex-col gap-3">
+            <div className="bg-black/60 backdrop-blur-xl p-4 rounded-2xl border border-white/15 text-white shadow-2xl">
+              <h3 className="font-bold text-sm sm:text-base tracking-tight text-white mb-1.5">
                 {campusStories[activeStoryIndex].headline}
               </h3>
-              <p className="text-xs text-neutral-200 leading-relaxed">
+              <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
                 {campusStories[activeStoryIndex].detail}
               </p>
             </div>
@@ -553,24 +581,25 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
                 value={storyReplyText}
                 onChange={(e) => setStoryReplyText(e.target.value)}
                 placeholder={`Reply to ${campusStories[activeStoryIndex].name}...`}
-                className="flex-1 bg-white/20 backdrop-blur-md border border-white/25 rounded-full px-4 py-2.5 text-xs text-white placeholder:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-white"
+                className="flex-1 bg-white/15 backdrop-blur-md border border-white/25 rounded-full px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-white"
               />
               <button
                 type="submit"
                 disabled={!storyReplyText.trim()}
-                className="w-9 h-9 rounded-full bg-white text-black disabled:opacity-40 flex items-center justify-center shrink-0 shadow-md active:scale-95 transition-all"
+                className="w-10 h-10 rounded-full bg-white text-black disabled:opacity-40 flex items-center justify-center shrink-0 shadow-md active:scale-95 transition-all"
               >
                 <Send className="w-4 h-4" />
               </button>
             </form>
 
             {storyReplySuccess && (
-              <div className="text-center text-[11px] text-emerald-400 font-semibold animate-in fade-in">
+              <div className="text-center text-xs text-emerald-400 font-semibold animate-in fade-in">
                 Reply delivered to messages!
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Video Modal (Triggered by Video button on Card) */}
