@@ -42,7 +42,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   };
 
   return (
-    <div className={cn("relative inline-block shrink-0", className)} {...props}>
+    <div className={cn("relative inline-block shrink-0 rounded-full", className)} {...props}>
       <div
         className={cn(
           "rounded-full overflow-hidden bg-slate-100 border border-slate-200/80 flex items-center justify-center font-medium text-slate-700 shadow-xs",

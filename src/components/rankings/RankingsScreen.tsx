@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   ArrowUpRight,
   ChevronRight,
+  ChevronDown,
   GraduationCap,
   Info,
 } from "lucide-react";
@@ -25,8 +26,18 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
   const { students, currentUser } = useApp();
 
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedSchool, setSelectedSchool] = useState<string>("All Universities");
+  const [isSchoolMenuOpen, setIsSchoolMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSbInfoOpen, setIsSbInfoOpen] = useState(false);
+
+  const schools = [
+    { id: "all", name: "All Universities", short: "All" },
+    { id: "gctu", name: "Ghana Communication Tech Univ", short: "GCTU" },
+    { id: "ug", name: "University of Ghana", short: "UG" },
+    { id: "knust", name: "KNUST", short: "KNUST" },
+    { id: "ashesi", name: "Ashesi University", short: "Ashesi" },
+  ];
 
   const categories = [
     "All",
@@ -41,6 +52,10 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
   // Sort all students descending by SB points
   const sortedStudents = useMemo(() => {
     let list = [...students].sort((a, b) => b.sbPoints - a.sbPoints);
+
+    if (selectedSchool !== "All Universities") {
+      list = list.filter((s) => s.universityName.toLowerCase().includes(selectedSchool.toLowerCase()) || s.universityId.toLowerCase() === selectedSchool.toLowerCase());
+    }
 
     if (selectedCategory !== "All") {
       list = list.filter((s) => s.skills.some((sk) => sk.category === selectedCategory));
@@ -57,33 +72,76 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
     }
 
     return list;
-  }, [students, selectedCategory, searchQuery]);
+  }, [students, selectedSchool, selectedCategory, searchQuery]);
 
   const top1 = sortedStudents[0];
   const restList = sortedStudents.slice(1);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-3 pb-24 pt-1 h-full overflow-y-auto no-scrollbar">
-      {/* Centered Editorial Header with Clean Badge and Spacing */}
-      <div className="w-full shrink-0 flex flex-col items-center text-center mb-3 px-1">
-        <div className="flex items-center gap-1.5 justify-center mb-0.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/gctu-logo.png" alt="GCTU Crest" className="w-4 h-4 object-contain rounded-xs" />
-          <h2 className="text-xl font-bold text-neutral-900 tracking-tight">
+    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-3 pb-24 pt-2 h-full overflow-y-auto no-scrollbar">
+      {/* Header with School Filter on the Left and Centered Leaderboard */}
+      <div className="w-full shrink-0 mb-3 px-1">
+        <div className="relative flex items-center justify-center">
+          {/* School Selector Dropdown Trigger on the Left */}
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 z-20">
+            <button
+              onClick={() => setIsSchoolMenuOpen((prev) => !prev)}
+              className="flex items-center gap-1.5 bg-white border border-neutral-200/90 hover:border-neutral-300 px-2 py-1 rounded-full shadow-2xs hover:bg-neutral-50 transition-colors"
+              title="Filter by School"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/gctu-logo.png" alt="School" className="w-4 h-4 object-contain rounded-full" />
+              <ChevronDown className={`w-3.5 h-3.5 text-neutral-500 transition-transform duration-200 ${isSchoolMenuOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {/* School Dropdown Menu */}
+            {isSchoolMenuOpen && (
+              <div className="absolute left-0 mt-1.5 w-48 bg-white rounded-2xl shadow-xl border border-neutral-200/90 py-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="px-3 py-1 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                  Select University
+                </div>
+                {schools.map((sch) => (
+                  <button
+                    key={sch.id}
+                    onClick={() => {
+                      setSelectedSchool(sch.id === "all" ? "All Universities" : sch.name);
+                      setIsSchoolMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-neutral-50 transition-colors ${
+                      (sch.id === "all" && selectedSchool === "All Universities") || selectedSchool === sch.name
+                        ? "font-bold text-neutral-950 bg-neutral-50/80"
+                        : "text-neutral-600"
+                    }`}
+                  >
+                    <span className="truncate">{sch.short} - {sch.name}</span>
+                    {((sch.id === "all" && selectedSchool === "All Universities") || selectedSchool === sch.name) && (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-neutral-900 shrink-0" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Centered Title */}
+          <h2 className="text-xl font-bold text-neutral-900 tracking-tight text-center">
             Leaderboard
           </h2>
         </div>
-        <p className="text-[11px] text-neutral-500">
-          Ranked by SkillBridge achievement points
+
+        <p className="text-[11px] text-neutral-500 text-center mt-0.5">
+          {selectedSchool === "All Universities" ? "All Universities" : selectedSchool} · SB achievement points
         </p>
-        
-        <button
-          onClick={() => setIsSbInfoOpen(true)}
-          className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 px-3 py-1 rounded-full bg-white border border-neutral-200/80 shadow-2xs hover:bg-neutral-50 transition-colors"
-        >
-          <Award className="w-3 h-3 text-amber-500" />
-          <span>How SB Works</span>
-        </button>
+
+        <div className="flex justify-center mt-1.5">
+          <button
+            onClick={() => setIsSbInfoOpen(true)}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 px-3 py-1 rounded-full bg-white border border-neutral-200/80 shadow-2xs hover:bg-neutral-50 transition-colors"
+          >
+            <Award className="w-3 h-3 text-amber-500" />
+            <span>How SB Works</span>
+          </button>
+        </div>
       </div>
 
       {/* Category Pills Filter Bar - explicit shrink-0 and visible padding */}
