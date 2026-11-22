@@ -71,7 +71,7 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/gctu-logo.png" alt="GCTU Crest" className="w-4 h-4 object-contain rounded-xs" />
             <h2 className="text-base font-bold text-neutral-900 tracking-tight">
-              Campus Leaderboard
+              Leaderboard
             </h2>
           </div>
           <p className="text-[11px] text-neutral-500">
