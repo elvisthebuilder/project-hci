@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SkillBadge } from "@/components/shared/SkillBadge";
 import { ConnectButton } from "@/components/shared/ConnectButton";
+import { formatSB } from "@/lib/utils/format";
 import {
   GraduationCap,
   MapPin,
@@ -102,7 +103,7 @@ export default function StudentProfilePage({ params }: PageProps) {
                     </span>
                     <span className="text-xs font-black bg-amber-50 text-amber-900 border border-amber-200/90 px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
                       <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                      <span>{student.sbPoints} SB</span>
+                      <span>{formatSB(student.sbPoints)}</span>
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">

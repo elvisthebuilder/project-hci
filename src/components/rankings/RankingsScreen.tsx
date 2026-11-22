@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { formatSB } from "@/lib/utils/format";
 import {
   Award,
   CheckCircle2,
@@ -66,9 +67,13 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
       {/* Editorial Header */}
       <div className="w-full flex items-center justify-between mb-3 px-1">
         <div>
-          <h2 className="text-base font-bold text-neutral-900 tracking-tight">
-            Leaderboard
-          </h2>
+          <div className="flex items-center gap-1.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/gctu-logo.png" alt="GCTU Crest" className="w-4 h-4 object-contain rounded-xs" />
+            <h2 className="text-base font-bold text-neutral-900 tracking-tight">
+              Campus Leaderboard
+            </h2>
+          </div>
           <p className="text-[11px] text-neutral-500">
             Ranked by SkillBridge achievement points
           </p>
@@ -126,7 +131,7 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
             </span>
             <div className="flex items-center gap-1 bg-white/10 text-amber-300 px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono">
               <Award className="w-3.5 h-3.5 text-amber-400" />
-              <span>{top1.sbPoints.toLocaleString()} SB</span>
+              <span>{formatSB(top1.sbPoints)}</span>
             </div>
           </div>
 
@@ -214,7 +219,7 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
               {/* SB Score & Action */}
               <div className="flex items-center gap-2 shrink-0">
                 <span className="font-mono text-xs font-semibold text-neutral-900">
-                  {student.sbPoints.toLocaleString()} SB
+                  {formatSB(student.sbPoints)}
                 </span>
 
                 <Link href={`/students/${student.id}`}>

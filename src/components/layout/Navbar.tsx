@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { UserSwitcher } from "@/components/shared/UserSwitcher";
+import { formatSB } from "@/lib/utils/format";
 import {
   Compass,
   Briefcase,
@@ -63,9 +64,8 @@ export const Navbar: React.FC = () => {
             <div className="flex flex-col">
               <span className="font-bold text-slate-900 text-lg leading-tight tracking-tight flex items-center gap-1.5">
                 SkillBridge
-                <span className="text-[10px] uppercase font-bold text-blue-700 bg-blue-50 border border-blue-200/60 px-1.5 py-0.2 rounded-sm">
-                  GCTU
-                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/gctu-logo.png" alt="GCTU Crest" className="w-4 h-4 object-contain rounded-xs" />
               </span>
               <span className="text-[10px] text-slate-400 font-medium hidden sm:inline">
                 Student Skill Discovery
@@ -109,7 +109,7 @@ export const Navbar: React.FC = () => {
               title="Your SkillBridge Points"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-500" />
-              <span>{currentUser.sbPoints || 120} SB</span>
+              <span>{formatSB(currentUser.sbPoints || 120)}</span>
             </Link>
           )}
 

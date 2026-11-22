@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppContext";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { formatSB } from "@/lib/utils/format";
 import {
   Video,
   X,
@@ -126,14 +127,13 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
       return;
     }
 
-    const interval = 50; // update every 50ms
-    const totalTime = 4500; // 4.5 seconds per story
+    const interval = 50;
+    const totalTime = 4500;
     const step = (interval / totalTime) * 100;
 
     const timer = setInterval(() => {
       setStoryProgress((prev) => {
         if (prev >= 100) {
-          // Advance to next story or close
           if (activeStoryIndex < campusStories.length - 1) {
             setActiveStoryIndex(activeStoryIndex + 1);
             return 0;
@@ -240,7 +240,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
 
   return (
     <div className="flex flex-col items-center w-full max-w-sm mx-auto px-2 pb-24">
-      {/* Campus Stories Bar (Replaces the live video preview card) */}
+      {/* Campus Stories Bar with Hidden Scrollbar */}
       <div className="w-full mb-3.5">
         <div
           className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar select-none"
@@ -282,133 +282,137 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         </div>
       </div>
 
-      {/* Main Prodigy Card - Compact Editorial Layout */}
-      <div
-        className={`w-full bg-white rounded-3xl border border-neutral-200/90 shadow-sm p-4 transition-all duration-300 ${
-          direction === "left"
-            ? "-translate-x-12 opacity-0 rotate-[-3deg]"
-            : direction === "right"
-            ? "translate-x-12 opacity-0 rotate-[3deg]"
-            : "translate-x-0 opacity-100 rotate-0"
-        }`}
-      >
-        {/* Top Row: Avatar + Identity + SB Pill */}
-        <div className="flex items-start gap-3.5 mb-3">
-          <div className="relative shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={currentProdigy.avatarUrl}
-              alt={currentProdigy.fullName}
-              className="w-16 h-16 rounded-2xl object-cover ring-1 ring-neutral-200"
-            />
-            <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+      {/* Main Prodigy Card Container with Image Background & Increased Height */}
+      <div className="relative w-full mb-6">
+        <div
+          className={`relative w-full h-[450px] sm:h-[470px] rounded-[32px] overflow-hidden border border-neutral-200/90 shadow-md transition-all duration-300 ${
+            direction === "left"
+              ? "-translate-x-12 opacity-0 rotate-[-3deg]"
+              : direction === "right"
+              ? "translate-x-12 opacity-0 rotate-[3deg]"
+              : "translate-x-0 opacity-100 rotate-0"
+          }`}
+        >
+          {/* Background Full Image */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={currentProdigy.avatarUrl}
+            alt={currentProdigy.fullName}
+            className="absolute inset-0 w-full h-full object-cover select-none"
+          />
+
+          {/* Atmospheric Lighting Gradient */}
+          <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-black/25" />
+
+          {/* Top Bar inside Card: School Favicon Logo + Formatted SB Points */}
+          <div className="absolute top-4 inset-x-4 flex items-center justify-between z-10">
+            {/* School Crest Logo + Level Badge */}
+            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-white text-[11px] font-medium shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/gctu-logo.png"
+                alt="GCTU Crest"
+                className="w-4 h-4 object-contain rounded-xs"
+              />
+              <span>{currentProdigy.academicLevel}</span>
+            </div>
+
+            {/* Formatted SB Score (e.g. 2.5k SB) */}
+            <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-md border border-amber-400/40 text-amber-300 px-3 py-1 rounded-full text-xs font-semibold font-mono shadow-sm">
+              <Award className="w-3.5 h-3.5 text-amber-400" />
+              <span>{formatSB(currentProdigy.sbPoints)}</span>
+            </div>
           </div>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <h2 className="text-base font-bold text-neutral-900 tracking-tight truncate">
+          {/* Bottom Card Content Info */}
+          <div className="absolute bottom-6 inset-x-4 text-white z-10 flex flex-col gap-2.5">
+            {/* Name + Verified Check */}
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-xl font-bold tracking-tight text-white drop-shadow-sm">
                   {currentProdigy.fullName}
                 </h2>
-                <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-blue-400 fill-blue-400/20" />
               </div>
-
-              {/* SB Achievement Score Pill */}
-              <div className="flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200/80 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold shrink-0">
-                <Award className="w-3 h-3 text-amber-500" />
-                <span>{currentProdigy.sbPoints.toLocaleString()} SB</span>
+              <p className="text-xs text-neutral-200 line-clamp-1 mt-0.5">
+                {currentProdigy.headline}
+              </p>
+              <div className="flex items-center gap-2 mt-1 text-[11px] text-neutral-300">
+                <span>{currentProdigy.programme.replace("BSc ", "")}</span>
+                <span>•</span>
+                <span className="text-emerald-400 font-medium">
+                  {currentProdigy.availability}
+                </span>
               </div>
             </div>
 
-            <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">
-              {currentProdigy.headline}
-            </p>
+            {/* Proof of Work Highlight Pill */}
+            {currentProdigy.portfolio.length > 0 && (
+              <div className="p-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/15 text-xs text-neutral-200">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-0.5">
+                  Proof of Work
+                </span>
+                <span className="font-semibold text-white truncate block">
+                  {currentProdigy.portfolio[0].title}
+                </span>
+              </div>
+            )}
 
-            <div className="flex items-center gap-2 mt-1 text-[11px] text-neutral-400">
-              <span>{currentProdigy.programme.replace("BSc ", "")}</span>
-              <span>•</span>
-              <span className="text-neutral-500 font-medium">{currentProdigy.academicLevel}</span>
+            {/* Top Skill Badges */}
+            <div className="flex flex-wrap gap-1">
+              {currentProdigy.skills.slice(0, 3).map((skill) => (
+                <span
+                  key={skill.id}
+                  className="text-[10px] bg-black/40 backdrop-blur-md border border-white/20 text-white px-2 py-0.5 rounded-md font-medium"
+                >
+                  {skill.name}
+                </span>
+              ))}
+            </div>
+
+            {/* Bottom Actions Row: Left Skip | Center Cutout Gap | Right Video */}
+            <div className="flex items-center justify-between pt-1 px-1">
+              {/* Skip Button on Left */}
+              <button
+                onClick={handleSkip}
+                className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm"
+                title="Pass"
+                aria-label="Skip"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              {/* Instant Video Button on Right */}
+              <button
+                onClick={() => setIsVideoModalOpen(true)}
+                className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm"
+                title="Instant Video Call"
+                aria-label="Video Call"
+              >
+                <Video className="w-4 h-4 text-neutral-200" />
+              </button>
             </div>
           </div>
+
+          {/* Semicircular Cutout Notch Scoop at Bottom Center */}
+          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-neutral-50/50 border border-neutral-200/90 pointer-events-none z-10" />
         </div>
 
-        {/* Middle: Proof of Work / Featured Build Spotlight */}
-        {currentProdigy.portfolio.length > 0 ? (
-          <div className="p-3 bg-neutral-50/80 rounded-2xl border border-neutral-150 mb-3">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
-                Proof of Work
-              </span>
-              <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.2 rounded font-medium">
-                {currentProdigy.availability}
-              </span>
-            </div>
-            <div className="font-semibold text-xs text-neutral-900 truncate">
-              {currentProdigy.portfolio[0].title}
-            </div>
-            <p className="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">
-              {currentProdigy.portfolio[0].description}
-            </p>
-          </div>
-        ) : (
-          <div className="p-3 bg-neutral-50/80 rounded-2xl border border-neutral-150 mb-3 text-xs text-neutral-600 line-clamp-2">
-            {currentProdigy.bio}
-          </div>
-        )}
-
-        {/* Verified Abilities Tags */}
-        <div className="flex flex-wrap gap-1.5 mb-3.5">
-          {currentProdigy.skills.slice(0, 4).map((skill) => (
-            <span
-              key={skill.id}
-              className="text-[11px] bg-neutral-100 text-neutral-800 px-2.5 py-0.5 rounded-lg font-medium border border-neutral-200/60"
-            >
-              {skill.name}
-            </span>
-          ))}
-          {currentProdigy.skills.length > 4 && (
-            <span className="text-[10px] text-neutral-400 self-center font-medium pl-0.5">
-              +{currentProdigy.skills.length - 4}
-            </span>
-          )}
-        </div>
-
-        {/* Action Buttons Row */}
-        <div className="pt-2.5 border-t border-neutral-100 flex items-center justify-between gap-2">
-          {/* Skip */}
-          <button
-            onClick={handleSkip}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 text-neutral-700 text-xs font-semibold active:scale-95 transition-all"
-            title="Pass"
-          >
-            <X className="w-3.5 h-3.5 text-neutral-400" />
-            <span>Skip</span>
-          </button>
-
-          {/* Video Call */}
-          <button
-            onClick={() => setIsVideoModalOpen(true)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 text-xs font-semibold active:scale-95 transition-all"
-            title="Instant Video Call"
-          >
-            <Video className="w-3.5 h-3.5 text-neutral-300" />
-            <span>Video</span>
-          </button>
-
-          {/* Connect */}
+        {/* Floating Round Black Plus Connect Button centered in the Cutout Scoop */}
+        <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20">
           <button
             onClick={handleConnect}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold active:scale-95 transition-all"
-            title="Message"
+            className="w-12 h-12 rounded-full bg-neutral-950 text-white hover:bg-neutral-800 shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex items-center justify-center border border-neutral-800 active:scale-90 transition-transform"
+            title="Connect with student"
+            aria-label="Connect"
           >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Connect</span>
+            <Plus className="w-6 h-6 stroke-[2.5]" />
           </button>
         </div>
       </div>
 
-      {/* Vouch Action */}
-      <div className="mt-2.5 flex items-center justify-between w-full px-1">
+      {/* Vouch Action & Deck Position Indicator */}
+      <div className="mt-1 flex items-center justify-between w-full px-1">
         <button
           onClick={handleVouch}
           disabled={isVouched}
@@ -438,7 +442,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
       {/* Full-Screen Instagram-Style Story Viewer */}
       {activeStoryIndex !== null && (
         <div className="fixed inset-0 z-[100] bg-black flex flex-col justify-between p-0 select-none animate-in fade-in duration-150">
-          {/* Background Story Image covering entire screen */}
+          {/* Background Story Image */}
           <div className="absolute inset-0 z-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -446,7 +450,6 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               alt="Story"
               className="w-full h-full object-cover"
             />
-            {/* Scrim gradients */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/70" />
           </div>
 
@@ -650,7 +653,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               <Avatar src={currentProdigy.avatarUrl} alt={currentProdigy.fullName} size="sm" />
               <div className="min-w-0">
                 <span className="font-semibold text-xs text-neutral-900 block truncate">
-                  {currentProdigy.fullName} · {currentProdigy.sbPoints} SB
+                  {currentProdigy.fullName} · {formatSB(currentProdigy.sbPoints)}
                 </span>
                 <span className="text-[11px] text-neutral-500 block truncate">
                   {currentProdigy.headline}
