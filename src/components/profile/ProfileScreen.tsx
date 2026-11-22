@@ -332,15 +332,6 @@ export const ProfileScreen: React.FC = () => {
               ))}
             </select>
           </div>
-          {/* GPA Track */}
-          <FieldRow
-            label="GPA Track"
-            value={draft.gpaTrack ?? ""}
-            placeholder="e.g. First Class Honors Track (3.82)"
-            editing={!!editing.gpaTrack}
-            onToggle={() => toggleEdit("gpaTrack")}
-            onEdit={(v) => setDraft((d) => ({ ...d, gpaTrack: v }))}
-          />
           {/* Location */}
           <FieldRow
             label="Location"
