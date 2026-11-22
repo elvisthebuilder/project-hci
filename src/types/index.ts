@@ -74,6 +74,7 @@ export type StudentProfile = {
   joinedDate: string;
   connectionCount: number;
   projectsCount: number;
+  sbPoints: number;
 };
 
 export type ProjectTeamMember = {

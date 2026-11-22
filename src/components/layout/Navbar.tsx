@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   User,
   GraduationCap,
+  Trophy,
 } from "lucide-react";
 
 export const Navbar: React.FC = () => {
@@ -31,14 +32,16 @@ export const Navbar: React.FC = () => {
   const unreadNotifs = notifications.filter((n) => !n.isRead).length;
 
   const publicNavLinks = [
-    { label: "Discover Students", href: "/discover", icon: Compass },
+    { label: "Match", href: "/", icon: Sparkles },
+    { label: "Rankings", href: "/rankings", icon: Trophy },
+    { label: "Discover", href: "/discover", icon: Compass },
     { label: "Projects", href: "/projects", icon: Layers },
     { label: "Opportunities", href: "/opportunities", icon: Briefcase },
-    { label: "About", href: "/about", icon: GraduationCap },
   ];
 
   const authNavLinks = [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Match", href: "/", icon: Sparkles },
+    { label: "Rankings", href: "/rankings", icon: Trophy },
     { label: "Discover", href: "/discover", icon: Compass },
     { label: "Projects", href: "/projects", icon: Layers },
     { label: "Opportunities", href: "/opportunities", icon: Briefcase },
@@ -97,6 +100,18 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Persona Switcher for Stakeholder / Lecturer demonstration */}
           <UserSwitcher />
+
+          {/* SB Achievement Points Pill */}
+          {isAuthenticated && (
+            <Link
+              href="/rankings"
+              className="flex items-center gap-1 bg-amber-50 border border-amber-200/90 text-amber-900 px-2.5 py-1 rounded-full text-xs font-black shadow-2xs hover:bg-amber-100 transition-colors"
+              title="Your SkillBridge Points"
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-500" />
+              <span>{currentUser.sbPoints || 120} SB</span>
+            </Link>
+          )}
 
           {isAuthenticated ? (
             <>

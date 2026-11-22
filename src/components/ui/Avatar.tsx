@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/cn";
 interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   src?: string;
   alt: string;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   status?: "online" | "busy" | "offline";
 }
 
@@ -19,6 +19,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   const [hasError, setHasError] = useState(false);
 
   const sizeClasses = {
+    xs: "w-5 h-5 text-[9px]",
     sm: "w-8 h-8 text-xs",
     md: "w-10 h-10 text-sm",
     lg: "w-14 h-14 text-base",

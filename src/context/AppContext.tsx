@@ -408,6 +408,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       joinedDate: "November 2026",
       connectionCount: 0,
       projectsCount: 0,
+      sbPoints: 120,
     };
 
     setStudents([newUser, ...students]);

@@ -26,6 +26,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   FolderGit2,
+  Trophy,
 } from "lucide-react";
 
 interface PageProps {
@@ -92,12 +93,16 @@ export default function StudentProfilePage({ params }: PageProps) {
                   className="ring-4 ring-white shadow-md bg-white shrink-0"
                 />
                 <div className="mb-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
                       {student.fullName}
                     </h1>
                     <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70 px-2 py-0.5 rounded-md">
                       {student.academicLevel}
+                    </span>
+                    <span className="text-xs font-black bg-amber-50 text-amber-900 border border-amber-200/90 px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                      <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                      <span>{student.sbPoints} SB</span>
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">

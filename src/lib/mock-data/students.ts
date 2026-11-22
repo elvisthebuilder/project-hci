@@ -67,6 +67,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "October 2024",
     connectionCount: 38,
     projectsCount: 4,
+    sbPoints: 2180,
   },
   {
     id: "student-2",
@@ -123,6 +124,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "January 2025",
     connectionCount: 52,
     projectsCount: 3,
+    sbPoints: 2320,
   },
   {
     id: "student-3",
@@ -172,6 +174,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "November 2024",
     connectionCount: 44,
     projectsCount: 5,
+    sbPoints: 2450,
   },
   {
     id: "student-4",
@@ -222,6 +225,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "December 2024",
     connectionCount: 31,
     projectsCount: 2,
+    sbPoints: 1940,
   },
   {
     id: "student-5",
@@ -269,6 +273,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "September 2024",
     connectionCount: 40,
     projectsCount: 3,
+    sbPoints: 1820,
   },
   {
     id: "student-6",
@@ -318,6 +323,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "January 2025",
     connectionCount: 34,
     projectsCount: 4,
+    sbPoints: 1890,
   },
   {
     id: "student-7",
@@ -365,6 +371,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "February 2025",
     connectionCount: 26,
     projectsCount: 3,
+    sbPoints: 1750,
   },
   {
     id: "student-8",
@@ -404,6 +411,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "March 2025",
     connectionCount: 29,
     projectsCount: 2,
+    sbPoints: 1480,
   },
   {
     id: "student-9",
@@ -435,6 +443,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "February 2025",
     connectionCount: 19,
     projectsCount: 1,
+    sbPoints: 1320,
   },
   {
     id: "student-10",
@@ -465,6 +474,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "January 2025",
     connectionCount: 22,
     projectsCount: 2,
+    sbPoints: 1620,
   },
   {
     id: "student-11",
@@ -495,6 +505,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "October 2024",
     connectionCount: 45,
     projectsCount: 4,
+    sbPoints: 1980,
   },
   {
     id: "student-12",
@@ -525,5 +536,6 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     joinedDate: "November 2024",
     connectionCount: 30,
     projectsCount: 2,
+    sbPoints: 1540,
   },
 ];

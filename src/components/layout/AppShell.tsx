@@ -7,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import Link from "next/link";
-import { LayoutDashboard, Compass, Layers, Briefcase, Users, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Compass, Layers, Briefcase, Users, MessageSquare, Trophy, Zap } from "lucide-react";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -25,18 +25,17 @@ export const AppShell: React.FC<AppShellProps> = ({ children, showSidebar = true
     (c) => c.status === "pending" && c.connectedStudentId === currentUser.id
   ).length;
 
-  const mobileTabs = [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  const mobileTabs: {
+    label: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+  }[] = [
+    { label: "Match", href: "/", icon: Zap },
+    { label: "Rankings", href: "/rankings", icon: Trophy },
     { label: "Discover", href: "/discover", icon: Compass },
     { label: "Projects", href: "/projects", icon: Layers },
-    { label: "Opportunities", href: "/opportunities", icon: Briefcase },
-    {
-      label: "Connect",
-      href: "/connections",
-      icon: Users,
-      badge: pendingCount > 0 ? pendingCount : undefined,
-    },
-    { label: "Messages", href: "/messages", icon: MessageSquare },
+    { label: "Messages", href: "/messages", icon: MessageSquare, badge: pendingCount > 0 ? pendingCount : undefined },
   ];
 
   return (
