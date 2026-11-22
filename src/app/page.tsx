@@ -18,7 +18,7 @@ export default function HomePage() {
   return (
     <div className="h-[100dvh] bg-neutral-50/50 flex flex-col items-center overflow-hidden">
       {/* Top Header: Only visible on Match screen */}
-      {activeTab === "match" ? (
+      {activeTab === "match" && (
         <header className="w-full max-w-sm shrink-0 pt-1 pb-1 px-4 flex items-center justify-center">
           <h1
             className="text-2xl sm:text-3xl text-neutral-900 tracking-wide select-none"
@@ -32,8 +32,6 @@ export default function HomePage() {
             SkillBridge
           </h1>
         </header>
-      ) : (
-        <div className="w-full max-w-sm shrink-0 pt-3" />
       )}
 
       {/* Main Viewport — 3 screens side by side, slide on tab change */}

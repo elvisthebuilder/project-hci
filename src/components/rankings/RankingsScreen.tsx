@@ -63,10 +63,10 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
   const restList = sortedStudents.slice(1);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-3 pb-24 pt-2 h-full overflow-y-auto no-scrollbar">
+    <div className="flex flex-col items-center w-full max-w-sm mx-auto px-3 pb-24 pt-3 h-full overflow-y-auto no-scrollbar">
       {/* Centered Editorial Header with Clean Badge and Spacing */}
       <div className="w-full flex flex-col items-center text-center mb-4 px-1">
-        <div className="flex items-center gap-1.5 justify-center mb-1">
+        <div className="flex items-center gap-1.5 justify-center mb-0.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/gctu-logo.png" alt="GCTU Crest" className="w-4 h-4 object-contain rounded-xs" />
           <h2 className="text-xl font-bold text-neutral-900 tracking-tight">
@@ -87,7 +87,7 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
       </div>
 
       {/* Category Pills Filter Bar */}
-      <div className="w-full overflow-x-auto pb-1 mb-4 flex items-center gap-1.5 no-scrollbar px-0.5">
+      <div className="w-full overflow-x-auto pb-2.5 mb-2 flex items-center gap-2 no-scrollbar px-0.5">
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat;
           const label =
@@ -109,10 +109,10 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`text-xs px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
+              className={`text-xs px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 ${
                 isSelected
                   ? "bg-neutral-900 text-white shadow-xs"
-                  : "bg-white border border-neutral-200/90 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 shadow-2xs"
+                  : "bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 shadow-2xs"
               }`}
             >
               {label}
@@ -144,7 +144,7 @@ export const RankingsScreen: React.FC<RankingsScreenProps> = () => {
             {/* Top Score */}
             <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-amber-300 font-mono font-bold text-xs shadow-inner border border-white/10">
               <Award className="w-3.5 h-3.5 text-amber-400" />
-              <span>{formatSB(top1.sbPoints)} SB</span>
+              <span>{formatSB(top1.sbPoints)}</span>
             </div>
           </div>
 
