@@ -54,7 +54,7 @@ export default function HomePage() {
       </div>
 
       {/* Floating Fluid Glass Bottom Navigation (Strictly 2 Tabs) */}
-      <nav className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 select-none">
+      <nav className="fixed bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 select-none">
         <div className="relative w-56 sm:w-64 p-1 rounded-full bg-white/75 backdrop-blur-2xl border border-white/80 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.18),0_4px_16px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] flex items-center">
           {/* Fluid Sliding Background Pill */}
           <div
