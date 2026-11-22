@@ -508,7 +508,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
       {/* Full-Screen Instagram-Style Story Viewer — Portal so it covers the app header entirely */}
       {isMounted && activeStoryIndex !== null && createPortal(
         <div
-          className="fixed inset-0 z-[99999] w-screen h-[100dvh] overflow-hidden select-none"
+          className="fixed inset-0 z-[99999] w-screen h-[100dvh] overflow-hidden select-none flex flex-col justify-between"
           style={{
             transform: isDraggingDown ? `translateY(${dragOffsetY}px)` : "translateY(0px)",
             transition: isDraggingDown ? "none" : "transform 0.3s cubic-bezier(0.16,1,0.3,1)",
@@ -549,11 +549,11 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               className="w-full h-full object-cover select-none"
               draggable={false}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-black/70" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-transparent to-black/70" />
           </div>
 
           {/* Top: Story Progress Bars + Profile Info + Close */}
-          <div className="relative z-20 pt-8 px-4 pb-2 flex flex-col gap-2.5 max-w-md mx-auto w-full">
+          <div className="relative z-20 pt-7 px-4 pb-2 flex flex-col gap-2.5 max-w-md mx-auto w-full">
             {/* Progress Bars */}
             <div className="flex items-center gap-1.5 w-full">
               {campusStories.map((_, i) => (
@@ -612,7 +612,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             </div>
           </div>
 
-          {/* Left / Right invisible tap zones (above the bottom card) */}
+          {/* Left / Right invisible tap zones (fills middle area) */}
           <div className="absolute z-10" style={{ top: 110, bottom: 220, left: 0, right: 0, display: "flex" }}>
             <button
               className="w-2/5 h-full opacity-0"
@@ -638,8 +638,8 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             />
           </div>
 
-          {/* Bottom Caption + Reply */}
-          <div className="relative z-20 p-4 pb-10 max-w-md mx-auto w-full flex flex-col gap-3">
+          {/* Bottom Caption + Reply (pinned to bottom) */}
+          <div className="relative z-20 p-4 pb-8 sm:pb-10 max-w-md mx-auto w-full flex flex-col gap-3 mt-auto">
             <div className="bg-black/65 backdrop-blur-2xl p-4 rounded-2xl border border-white/15 text-white shadow-2xl">
               <h3 className="font-bold text-sm tracking-tight text-white mb-1.5 leading-snug">
                 {campusStories[activeStoryIndex].headline}
