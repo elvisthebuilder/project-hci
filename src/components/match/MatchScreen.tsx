@@ -15,6 +15,7 @@ import {
   MessageSquare,
   Award,
   CheckCircle2,
+  Check,
   GraduationCap,
   MapPin,
   ArrowRight,
@@ -56,6 +57,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const [dmSentSuccess, setDmSentSuccess] = useState(false);
   const [vouchedIds, setVouchedIds] = useState<string[]>([]);
   const [showVouchToast, setShowVouchToast] = useState(false);
+  const [justConnectedId, setJustConnectedId] = useState<string | null>(null);
 
   const [isCardExpanded, setIsCardExpanded] = useState(false);
 
@@ -212,15 +214,19 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
     e.preventDefault();
     if (!currentProdigy || !dmText.trim()) return;
 
-    sendMessage(currentProdigy.id, dmText.trim());
-    sendConnectionRequest(currentProdigy.id, dmText.trim());
+    const studentToConnect = currentProdigy;
+    sendMessage(studentToConnect.id, dmText.trim());
+    sendConnectionRequest(studentToConnect.id, dmText.trim());
     setDmSentSuccess(true);
+    setJustConnectedId(studentToConnect.id);
 
     setTimeout(() => {
       setDmSentSuccess(false);
       setIsDmModalOpen(false);
       setDmText("");
-      handleSkip();
+      setTimeout(() => {
+        handleSkip();
+      }, 700);
     }, 1200);
   };
 
@@ -473,16 +479,43 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
           <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full bg-neutral-50 border border-neutral-200/90 pointer-events-none z-10" />
         </div>
 
-        {/* Floating Round Black Plus Connect Button centered in the Cutout Scoop */}
+        {/* Floating Round Black Plus / Green Check Connect Button centered in the Cutout Scoop */}
         <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20">
-          <button
-            onClick={handleConnect}
-            className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-neutral-950 text-white hover:bg-neutral-800 shadow-[0_10px_25px_rgba(0,0,0,0.4),0_0_0_4px_#f9fafb] flex items-center justify-center active:scale-90 transition-transform"
-            title="Connect with student"
-            aria-label="Connect"
-          >
-            <Plus className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.5]" />
-          </button>
+          {(() => {
+            const connStatus = getConnectionStatus(currentProdigy.id);
+            const isConnectedOrJustSent = justConnectedId === currentProdigy.id || connStatus === "connected" || connStatus === "pending_sent";
+
+            return (
+              <button
+                onClick={handleConnect}
+                disabled={isConnectedOrJustSent}
+                className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-500 ease-out active:scale-90 ${
+                  isConnectedOrJustSent
+                    ? "bg-emerald-600 text-white shadow-[0_10px_25px_rgba(16,185,129,0.45),0_0_0_4px_#f9fafb] scale-105"
+                    : "bg-neutral-950 text-white hover:bg-neutral-800 shadow-[0_10px_25px_rgba(0,0,0,0.4),0_0_0_4px_#f9fafb]"
+                }`}
+                title={isConnectedOrJustSent ? "Connection Sent" : "Connect with student"}
+                aria-label={isConnectedOrJustSent ? "Connected" : "Connect"}
+              >
+                <div className="relative w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center">
+                  <Plus
+                    className={`w-6 h-6 sm:w-7 sm:h-7 stroke-[2.5] absolute inset-0 transition-all duration-400 ease-in-out ${
+                      isConnectedOrJustSent
+                        ? "opacity-0 rotate-90 scale-50 pointer-events-none"
+                        : "opacity-100 rotate-0 scale-100"
+                    }`}
+                  />
+                  <Check
+                    className={`w-6 h-6 sm:w-7 sm:h-7 stroke-[3] absolute inset-0 text-white transition-all duration-500 ease-out ${
+                      isConnectedOrJustSent
+                        ? "opacity-100 rotate-0 scale-100 animate-in zoom-in-75"
+                        : "opacity-0 -rotate-90 scale-50 pointer-events-none"
+                    }`}
+                  />
+                </div>
+              </button>
+            );
+          })()}
         </div>
       </div>
 
