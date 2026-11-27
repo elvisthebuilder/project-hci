@@ -14,7 +14,9 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     programme: "BSc Computer Science",
     academicLevel: "Level 400",
     graduationYear: 2026,
-    availability: "Available for collaboration",
+    availability: "Open to Mentor & Peer Tutoring",
+    isMentor: true,
+    skillsToLearn: ["Kubernetes", "Rust", "Identity Access Management"],
     location: "Tesano Campus, Accra",
     gpaTrack: "First Class Honors Track (3.82 GPA)",
     skills: [
@@ -288,7 +290,9 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     programme: "BSc Computer Science",
     academicLevel: "Level 400",
     graduationYear: 2026,
-    availability: "Available for collaboration",
+    availability: "Open to Mentor & Peer Tutoring",
+    isMentor: true,
+    skillsToLearn: ["Kubernetes", "Rust", "Identity Access Management"],
     location: "Tesano, Accra",
     skills: [
       { id: "s26", name: "Go (Golang)", category: "Software Engineering", proficiency: "Advanced", endorsementsCount: 16, verified: true },
@@ -458,7 +462,9 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     programme: "BSc Computer Science",
     academicLevel: "Level 400",
     graduationYear: 2026,
-    availability: "Available for collaboration",
+    availability: "Open to Mentor & Peer Tutoring",
+    isMentor: true,
+    skillsToLearn: ["Kubernetes", "Rust", "Identity Access Management"],
     location: "Tesano Campus, Accra",
     skills: [
       { id: "s43", name: "PyTorch", category: "Data Science & AI", proficiency: "Intermediate", endorsementsCount: 17, verified: true },

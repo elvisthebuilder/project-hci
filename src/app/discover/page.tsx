@@ -41,6 +41,7 @@ export default function DiscoverPage() {
   const availabilities = [
     "All",
     "Available for collaboration",
+    "Open to Mentor & Peer Tutoring",
     "Available for gigs",
     "Open to hackathons",
   ];

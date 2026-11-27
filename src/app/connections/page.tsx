@@ -34,6 +34,7 @@ export default function ConnectionsPage() {
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<"connections" | "incoming" | "outgoing" | "suggested">("connections");
+  const [declinedToast, setDeclinedToast] = useState<{ id: string; studentName: string } | null>(null);
 
   // Filter connections
   const acceptedConnections = connections.filter((c) => c.status === "accepted");
@@ -213,6 +214,22 @@ export default function ConnectionsPage() {
         {/* Tab Content: Incoming Requests */}
         {activeTab === "incoming" && (
           <div>
+            {declinedToast && (
+              <div className="mb-4 p-3.5 bg-slate-900 text-white rounded-xl shadow-lg flex items-center justify-between animate-in fade-in slide-in-from-top-2 duration-200">
+                <span className="text-xs sm:text-sm font-medium">
+                  Ignored request from <strong>{declinedToast.studentName}</strong>.
+                </span>
+                <button
+                  onClick={() => {
+                    acceptConnectionRequest(declinedToast.id);
+                    setDeclinedToast(null);
+                  }}
+                  className="text-xs font-bold text-blue-400 hover:text-blue-300 underline ml-3 shrink-0"
+                >
+                  Undo Action
+                </button>
+              </div>
+            )}
             {incomingRequests.length > 0 ? (
               <div className="flex flex-col gap-3">
                 {incomingRequests.map((req) => {
@@ -254,8 +271,12 @@ export default function ConnectionsPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => declineConnectionRequest(req.id)}
-                          className="text-slate-600"
+                          onClick={() => {
+                            declineConnectionRequest(req.id);
+                            setDeclinedToast({ id: req.id, studentName: sender.fullName });
+                            setTimeout(() => setDeclinedToast(null), 6000);
+                          }}
+                          className="text-slate-600 hover:text-rose-600 hover:border-rose-300"
                         >
                           <X className="w-3.5 h-3.5 mr-1 text-slate-400" />
                           <span>Ignore</span>

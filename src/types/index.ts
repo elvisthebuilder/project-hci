@@ -52,8 +52,10 @@ export type StudentProfile = {
   programme: string;
   academicLevel: "Level 100" | "Level 200" | "Level 300" | "Level 400";
   graduationYear: number;
-  availability: "Available for collaboration" | "Available for gigs" | "Open to hackathons" | "Busy with coursework";
+  availability: "Available for collaboration" | "Available for gigs" | "Open to hackathons" | "Busy with coursework" | "Open to Mentor & Peer Tutoring";
   skills: UserSkill[];
+  skillsToLearn?: string[];
+  isMentor?: boolean;
   interests: string[];
   portfolio: PortfolioItem[];
   previousProjects: {

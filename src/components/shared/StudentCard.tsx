@@ -24,21 +24,28 @@ export const StudentCard: React.FC<StudentCardProps> = ({ student }) => {
         return "accent";
       case "Open to hackathons":
         return "warning";
+      case "Open to Mentor & Peer Tutoring":
+        return "accent";
       default:
         return "secondary";
     }
   };
 
   return (
-    <Card className="flex flex-col h-full bg-white border border-slate-200/90 rounded-xl overflow-hidden hover:border-slate-300 hover:shadow-md transition-all duration-200 group">
+    <Card className="flex flex-col h-full bg-white border border-slate-200/90 rounded-xl overflow-hidden hover:border-slate-300 hover:shadow-md transition-all duration-200 group focus-within:ring-2 focus-within:ring-blue-500/30">
       <div className="p-5 flex-1 flex flex-col">
         {/* Top bar: Availability, Level & SB Points */}
         <div className="flex items-center justify-between gap-2 mb-4">
           <Badge variant={getAvailabilityVariant(student.availability)} size="sm">
             <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-            <span className="truncate max-w-[140px]">{student.availability}</span>
+            <span className="truncate max-w-[160px]">{student.availability}</span>
           </Badge>
           <div className="flex items-center gap-1.5">
+            {student.isMentor && (
+              <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                Mentor
+              </span>
+            )}
             <span className="text-[11px] font-black text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md flex items-center gap-1">
               <Trophy className="w-3 h-3 text-amber-500" />
               <span>{formatSB(student.sbPoints || 0)}</span>
