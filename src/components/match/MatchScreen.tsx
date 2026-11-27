@@ -45,7 +45,7 @@ interface CampusStory {
 }
 
 export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) => {
-  const { students, currentUser, sendConnectionRequest, getConnectionStatus, sendMessage } = useApp();
+  const { students, currentUser, sendConnectionRequest, cancelConnectionRequest, getConnectionStatus, sendMessage } = useApp();
 
   const matchCandidates = students.filter((s) => s.id !== currentUser.id);
 
@@ -58,6 +58,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const [vouchedIds, setVouchedIds] = useState<string[]>([]);
   const [showVouchToast, setShowVouchToast] = useState(false);
   const [justConnectedId, setJustConnectedId] = useState<string | null>(null);
+  const [showUnaddToast, setShowUnaddToast] = useState(false);
 
   const [isCardExpanded, setIsCardExpanded] = useState(false);
 
@@ -207,6 +208,18 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
 
   const handleConnect = () => {
     if (!currentProdigy) return;
+    const connStatus = getConnectionStatus(currentProdigy.id);
+    const isConnectedOrJustSent = justConnectedId === currentProdigy.id || connStatus === "connected" || connStatus === "pending_sent";
+
+    // Instant Unadd / Cancel toggle
+    if (isConnectedOrJustSent) {
+      cancelConnectionRequest(currentProdigy.id);
+      setJustConnectedId(null);
+      setShowUnaddToast(true);
+      setTimeout(() => setShowUnaddToast(false), 2000);
+      return;
+    }
+
     setIsDmModalOpen(true);
   };
 
@@ -224,10 +237,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
       setDmSentSuccess(false);
       setIsDmModalOpen(false);
       setDmText("");
-      setTimeout(() => {
-        handleSkip();
-      }, 700);
-    }, 1200);
+    }, 900);
   };
 
   const handleVouch = () => {
@@ -488,14 +498,13 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             return (
               <button
                 onClick={handleConnect}
-                disabled={isConnectedOrJustSent}
-                className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-500 ease-out active:scale-90 ${
+                className={`group w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-500 ease-out active:scale-90 cursor-pointer ${
                   isConnectedOrJustSent
-                    ? "bg-emerald-600 text-white shadow-[0_10px_25px_rgba(16,185,129,0.45),0_0_0_4px_#f9fafb] scale-105"
+                    ? "bg-emerald-600 text-white shadow-[0_10px_25px_rgba(16,185,129,0.45),0_0_0_4px_#f9fafb] hover:bg-emerald-700 hover:shadow-[0_10px_25px_rgba(16,185,129,0.6)] scale-105"
                     : "bg-neutral-950 text-white hover:bg-neutral-800 shadow-[0_10px_25px_rgba(0,0,0,0.4),0_0_0_4px_#f9fafb]"
                 }`}
-                title={isConnectedOrJustSent ? "Connection Sent" : "Connect with student"}
-                aria-label={isConnectedOrJustSent ? "Connected" : "Connect"}
+                title={isConnectedOrJustSent ? "Connected / Sent! Click to unadd" : "Connect with student"}
+                aria-label={isConnectedOrJustSent ? "Click to unadd student" : "Connect"}
               >
                 <div className="relative w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center">
                   <Plus
@@ -508,7 +517,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
                   <Check
                     className={`w-6 h-6 sm:w-7 sm:h-7 stroke-[3] absolute inset-0 text-white transition-all duration-500 ease-out ${
                       isConnectedOrJustSent
-                        ? "opacity-100 rotate-0 scale-100 animate-in zoom-in-75"
+                        ? "opacity-100 rotate-0 scale-100 animate-in zoom-in-75 group-hover:scale-110"
                         : "opacity-0 -rotate-90 scale-50 pointer-events-none"
                     }`}
                   />
@@ -544,6 +553,14 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         <div className="fixed top-16 z-50 bg-neutral-900 text-white px-3.5 py-1.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200">
           <Award className="w-3.5 h-3.5 text-amber-400" />
           <span>Awarded +20 SB to {currentProdigy.fullName.split(" ")[0]}</span>
+        </div>
+      )}
+
+      {/* Unadd Feedback Toast */}
+      {showUnaddToast && (
+        <div className="fixed top-16 z-50 bg-neutral-900 text-white px-3.5 py-1.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200">
+          <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+          <span>Removed connection with {currentProdigy.fullName.split(" ")[0]}</span>
         </div>
       )}
 
