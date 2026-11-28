@@ -496,30 +496,32 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20">
           {(() => {
             const connStatus = getConnectionStatus(currentProdigy.id);
-            const isConnectedOrJustSent = justConnectedId === currentProdigy.id || connStatus === "connected" || connStatus === "pending_sent";
+            // Only green if currentUser has actively sent a request or is connected
+            const isConnectedOrSentByMe = justConnectedId === currentProdigy.id || connStatus === "connected" || connStatus === "pending_sent";
 
             return (
               <button
+                key={currentProdigy.id}
                 onClick={handleConnect}
                 className={`group w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-500 ease-out active:scale-90 cursor-pointer ${
-                  isConnectedOrJustSent
+                  isConnectedOrSentByMe
                     ? "bg-emerald-600 text-white shadow-[0_10px_25px_rgba(16,185,129,0.45),0_0_0_4px_#f9fafb] hover:bg-emerald-700 hover:shadow-[0_10px_25px_rgba(16,185,129,0.6)] scale-105"
                     : "bg-neutral-950 text-white hover:bg-neutral-800 shadow-[0_10px_25px_rgba(0,0,0,0.4),0_0_0_4px_#f9fafb]"
                 }`}
-                title={isConnectedOrJustSent ? "Connected / Sent! Click to unadd" : "Connect with student"}
-                aria-label={isConnectedOrJustSent ? "Click to unadd student" : "Connect"}
+                title={isConnectedOrSentByMe ? "Connected / Sent! Click to unadd" : "Connect with student"}
+                aria-label={isConnectedOrSentByMe ? "Click to unadd student" : "Connect"}
               >
                 <div className="relative w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center">
                   <Plus
                     className={`w-6 h-6 sm:w-7 sm:h-7 stroke-[2.5] absolute inset-0 transition-all duration-400 ease-in-out ${
-                      isConnectedOrJustSent
+                      isConnectedOrSentByMe
                         ? "opacity-0 rotate-90 scale-50 pointer-events-none"
                         : "opacity-100 rotate-0 scale-100"
                     }`}
                   />
                   <Check
                     className={`w-6 h-6 sm:w-7 sm:h-7 stroke-[3] absolute inset-0 text-white transition-all duration-500 ease-out ${
-                      isConnectedOrJustSent
+                      isConnectedOrSentByMe
                         ? "opacity-100 rotate-0 scale-100 animate-in zoom-in-75 group-hover:scale-110"
                         : "opacity-0 -rotate-90 scale-50 pointer-events-none"
                     }`}
