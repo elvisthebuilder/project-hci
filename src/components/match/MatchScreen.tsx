@@ -220,6 +220,9 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
       return;
     }
 
+    // Prefill with a welcoming default connection note
+    const defaultNote = `Hi ${currentProdigy.fullName.split(" ")[0]}, I saw your profile on SkillBridge and would love to connect and collaborate with you!`;
+    setDmText(defaultNote);
     setIsDmModalOpen(true);
   };
 
@@ -794,19 +797,19 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         </div>
       </Modal>
 
-      {/* Direct DM Modal */}
+      {/* Direct DM / Connection Note Modal */}
       <Modal
         isOpen={isDmModalOpen}
         onClose={() => setIsDmModalOpen(false)}
-        title={`Message ${currentProdigy.fullName}`}
-        description="Send a collaboration proposal or ask a question."
+        title={`Connect with ${currentProdigy.fullName}`}
+        description="Personalize your connection note or use the default message below to connect."
       >
         {dmSentSuccess ? (
           <div className="text-center py-6 flex flex-col items-center">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mb-2" />
-            <h4 className="font-semibold text-neutral-900 text-sm">Message Delivered</h4>
+            <h4 className="font-semibold text-neutral-900 text-sm">Connection Request Sent</h4>
             <p className="text-xs text-neutral-500 mt-1 max-w-xs">
-              Your proposal has been forwarded to {currentProdigy.fullName}.
+              Your connection note has been delivered to {currentProdigy.fullName}.
             </p>
           </div>
         ) : (
@@ -823,25 +826,29 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
               </div>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-neutral-700">Proposal note</label>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-neutral-800">Connection note</label>
+                <span className="text-[11px] text-neutral-400">{dmText.length}/300</span>
+              </div>
               <textarea
                 rows={3}
+                maxLength={300}
                 value={dmText}
                 onChange={(e) => setDmText(e.target.value)}
-                placeholder={`Hi ${currentProdigy.fullName.split(" ")[0]}, I saw your ${currentProdigy.skills[0]?.name || "work"} and would love to collaborate on...`}
+                placeholder="Include a friendly note to connect..."
                 required
-                className="w-full text-xs p-2.5 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                className="w-full text-xs p-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all resize-none leading-relaxed"
               />
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-neutral-100">
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-neutral-100">
               <Button type="button" variant="ghost" size="sm" onClick={() => setIsDmModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="sm" disabled={!dmText.trim()}>
-                <Send className="w-3.5 h-3.5 mr-1.5" />
-                <span>Send</span>
+              <Button type="submit" variant="primary" size="sm" disabled={!dmText.trim()} className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5">
+                <Send className="w-3.5 h-3.5" />
+                <span>Send Request</span>
               </Button>
             </div>
           </form>
