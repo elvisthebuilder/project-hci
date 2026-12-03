@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { StudentProfile } from "@/types";
 import { useApp } from "@/context/AppContext";
+import { useToast } from "@/context/ToastContext";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -46,6 +47,7 @@ interface CampusStory {
 
 export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) => {
   const { students, currentUser, sendConnectionRequest, cancelConnectionRequest, getConnectionStatus, sendMessage } = useApp();
+  const { toast } = useToast();
 
   const matchCandidates = students.filter((s) => s.id !== currentUser.id);
 
@@ -56,9 +58,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const [dmText, setDmText] = useState("");
   const [dmSentSuccess, setDmSentSuccess] = useState(false);
   const [vouchedIds, setVouchedIds] = useState<string[]>([]);
-  const [showVouchToast, setShowVouchToast] = useState(false);
   const [justConnectedId, setJustConnectedId] = useState<string | null>(null);
-  const [showUnaddToast, setShowUnaddToast] = useState(false);
 
   const [isCardExpanded, setIsCardExpanded] = useState(false);
 
@@ -67,6 +67,9 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const [storyProgress, setStoryProgress] = useState(0);
   const [storyReplyText, setStoryReplyText] = useState("");
   const [storyReplySuccess, setStoryReplySuccess] = useState(false);
+  const [isHoldingStory, setIsHoldingStory] = useState(false);
+  const [isReplyFocused, setIsReplyFocused] = useState(false);
+  const holdStartTimeRef = useRef<number>(0);
   const [isMounted, setIsMounted] = useState(false);
 
   // Instagram-style swipe-down to dismiss gesture
@@ -149,34 +152,47 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
     },
   ];
 
-  // Story Timer
+  const isStoryPaused =
+    isHoldingStory ||
+    isReplyFocused ||
+    storyReplyText.length > 0 ||
+    storyReplySuccess ||
+    isDraggingDown;
+
+  // Story Timer (pauses on press-and-hold, reply focus/draft, or swipe-down)
   useEffect(() => {
     if (activeStoryIndex === null) {
       setStoryProgress(0);
+      setIsHoldingStory(false);
+      setIsReplyFocused(false);
       return;
     }
+
+    if (isStoryPaused) return;
 
     const interval = 50;
     const totalTime = 4500;
     const step = (interval / totalTime) * 100;
 
     const timer = setInterval(() => {
-      setStoryProgress((prev) => {
-        if (prev >= 100) {
-          if (activeStoryIndex < campusStories.length - 1) {
-            setActiveStoryIndex(activeStoryIndex + 1);
-            return 0;
-          } else {
-            setActiveStoryIndex(null);
-            return 0;
-          }
-        }
-        return prev + step;
-      });
+      setStoryProgress((prev) => Math.min(100, prev + step));
     }, interval);
 
     return () => clearInterval(timer);
-  }, [activeStoryIndex, campusStories.length]);
+  }, [activeStoryIndex, isStoryPaused]);
+
+  // Advance to next story when progress reaches 100%
+  useEffect(() => {
+    if (activeStoryIndex === null || storyProgress < 100) return;
+
+    if (activeStoryIndex < campusStories.length - 1) {
+      setActiveStoryIndex(activeStoryIndex + 1);
+      setStoryProgress(0);
+    } else {
+      setActiveStoryIndex(null);
+      setStoryProgress(0);
+    }
+  }, [storyProgress, activeStoryIndex, campusStories.length]);
 
   // Coming Soon series for the video chat modal
   const comingSoonSeries = [
@@ -215,8 +231,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
     if (isConnectedOrJustSent) {
       cancelConnectionRequest(currentProdigy.id);
       setJustConnectedId(null);
-      setShowUnaddToast(true);
-      setTimeout(() => setShowUnaddToast(false), 2000);
+      toast.info(`Removed connection with ${currentProdigy.fullName.split(" ")[0]}`, { duration: 2000 });
       return;
     }
 
@@ -246,8 +261,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
   const handleVouch = () => {
     if (!currentProdigy || vouchedIds.includes(currentProdigy.id)) return;
     setVouchedIds([...vouchedIds, currentProdigy.id]);
-    setShowVouchToast(true);
-    setTimeout(() => setShowVouchToast(false), 2000);
+    toast.success(`Awarded +20 SB to ${currentProdigy.fullName.split(" ")[0]}`, { duration: 2000 });
   };
 
   const handleSendStoryReply = (e: React.FormEvent) => {
@@ -553,22 +567,6 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
         </span>
       </div>
 
-      {/* Vouch Feedback Toast */}
-      {showVouchToast && (
-        <div className="fixed top-16 z-50 bg-neutral-900 text-white px-3.5 py-1.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200">
-          <Award className="w-3.5 h-3.5 text-amber-400" />
-          <span>Awarded +20 SB to {currentProdigy.fullName.split(" ")[0]}</span>
-        </div>
-      )}
-
-      {/* Unadd Feedback Toast */}
-      {showUnaddToast && (
-        <div className="fixed top-16 z-50 bg-neutral-900 text-white px-3.5 py-1.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200">
-          <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
-          <span>Removed connection with {currentProdigy.fullName.split(" ")[0]}</span>
-        </div>
-      )}
-
       {/* Full-Screen Instagram-Style Story Viewer — Portal so it covers the app header entirely */}
       {isMounted && activeStoryIndex !== null && createPortal(
         <div
@@ -578,6 +576,9 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             transition: isDraggingDown ? "none" : "transform 0.3s cubic-bezier(0.16,1,0.3,1)",
             opacity: isDraggingDown ? Math.max(0.4, 1 - dragOffsetY / 300) : 1,
           }}
+          onContextMenu={(e) => e.preventDefault()}
+          onPointerUp={() => setIsHoldingStory(false)}
+          onPointerCancel={() => setIsHoldingStory(false)}
           onTouchStart={(e) => {
             setTouchStartY(e.touches[0].clientY);
             setIsDraggingDown(false);
@@ -677,10 +678,21 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
           </div>
 
           {/* Left / Right invisible tap zones (fills middle area) */}
-          <div className="absolute z-10" style={{ top: 110, bottom: 220, left: 0, right: 0, display: "flex" }}>
+          <div
+            className="absolute z-10"
+            style={{ top: 110, bottom: 220, left: 0, right: 0, display: "flex" }}
+            onPointerDown={() => {
+              holdStartTimeRef.current = Date.now();
+              setIsHoldingStory(true);
+            }}
+            onPointerUp={() => setIsHoldingStory(false)}
+            onPointerCancel={() => setIsHoldingStory(false)}
+            onPointerLeave={() => setIsHoldingStory(false)}
+          >
             <button
               className="w-2/5 h-full opacity-0"
               onClick={() => {
+                if (Date.now() - holdStartTimeRef.current > 200 || isDraggingDown) return;
                 if (activeStoryIndex > 0) {
                   setActiveStoryIndex(activeStoryIndex - 1);
                   setStoryProgress(0);
@@ -691,6 +703,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
             <button
               className="w-3/5 h-full opacity-0"
               onClick={() => {
+                if (Date.now() - holdStartTimeRef.current > 200 || isDraggingDown) return;
                 if (activeStoryIndex < campusStories.length - 1) {
                   setActiveStoryIndex(activeStoryIndex + 1);
                   setStoryProgress(0);
@@ -718,6 +731,8 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
                 type="text"
                 value={storyReplyText}
                 onChange={(e) => setStoryReplyText(e.target.value)}
+                onFocus={() => setIsReplyFocused(true)}
+                onBlur={() => setIsReplyFocused(false)}
                 placeholder={`Reply to ${campusStories[activeStoryIndex].name}...`}
                 className="flex-1 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-4 py-2.5 text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-white/50"
               />
