@@ -159,7 +159,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
     storyReplySuccess ||
     isDraggingDown;
 
-  // Story Timer (pauses on press-and-hold, reply focus/draft, or swipe-down)
+  // Story Timer (60fps requestAnimationFrame; pauses immediately on hold, reply, or swipe-down)
   useEffect(() => {
     if (activeStoryIndex === null) {
       setStoryProgress(0);
@@ -170,16 +170,41 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
 
     if (isStoryPaused) return;
 
-    const interval = 50;
     const totalTime = 4500;
-    const step = (interval / totalTime) * 100;
+    let frameId: number;
+    let lastTime = performance.now();
 
-    const timer = setInterval(() => {
-      setStoryProgress((prev) => Math.min(100, prev + step));
-    }, interval);
+    const tick = (now: number) => {
+      const delta = now - lastTime;
+      lastTime = now;
+      const increment = (delta / totalTime) * 100;
 
-    return () => clearInterval(timer);
+      setStoryProgress((prev) => Math.min(100, prev + increment));
+      frameId = requestAnimationFrame(tick);
+    };
+
+    frameId = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(frameId);
   }, [activeStoryIndex, isStoryPaused]);
+
+  // Ensure hold state always clears immediately when pointer/touch is released anywhere
+  useEffect(() => {
+    if (!isHoldingStory) return;
+
+    const releaseHold = () => setIsHoldingStory(false);
+    window.addEventListener("pointerup", releaseHold);
+    window.addEventListener("pointercancel", releaseHold);
+    window.addEventListener("touchend", releaseHold);
+    window.addEventListener("touchcancel", releaseHold);
+
+    return () => {
+      window.removeEventListener("pointerup", releaseHold);
+      window.removeEventListener("pointercancel", releaseHold);
+      window.removeEventListener("touchend", releaseHold);
+      window.removeEventListener("touchcancel", releaseHold);
+    };
+  }, [isHoldingStory]);
 
   // Advance to next story when progress reaches 100%
   useEffect(() => {
@@ -570,7 +595,7 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
       {/* Full-Screen Instagram-Style Story Viewer — Portal so it covers the app header entirely */}
       {isMounted && activeStoryIndex !== null && createPortal(
         <div
-          className="fixed inset-0 z-[99999] w-screen h-[100dvh] overflow-hidden select-none flex flex-col justify-between"
+          className="fixed inset-0 z-[99999] w-screen h-[100dvh] overflow-hidden select-none touch-none flex flex-col justify-between"
           style={{
             transform: isDraggingDown ? `translateY(${dragOffsetY}px)` : "translateY(0px)",
             transition: isDraggingDown ? "none" : "transform 0.3s cubic-bezier(0.16,1,0.3,1)",
@@ -621,21 +646,24 @@ export const MatchScreen: React.FC<MatchScreenProps> = ({ onSwitchToRankings }) 
           <div className="relative z-20 pt-7 px-4 pb-2 flex flex-col gap-2.5 max-w-md mx-auto w-full">
             {/* Progress Bars */}
             <div className="flex items-center gap-1.5 w-full">
-              {campusStories.map((_, i) => (
-                <div key={i} className="flex-1 h-[3px] rounded-full bg-white/30 overflow-hidden">
-                  <div
-                    className="h-full bg-white transition-all duration-75"
-                    style={{
-                      width:
-                        i < activeStoryIndex
-                          ? "100%"
-                          : i === activeStoryIndex
-                          ? `${storyProgress}%`
-                          : "0%",
-                    }}
-                  />
-                </div>
-              ))}
+              {campusStories.map((_, i) => {
+                const scale =
+                  i < activeStoryIndex
+                    ? 1
+                    : i === activeStoryIndex
+                    ? storyProgress / 100
+                    : 0;
+                return (
+                  <div key={i} className="flex-1 h-[3px] rounded-full bg-white/30 overflow-hidden">
+                    <div
+                      className="h-full w-full bg-white origin-left will-change-transform"
+                      style={{
+                        transform: `scaleX(${scale})`,
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             {/* Profile row */}
