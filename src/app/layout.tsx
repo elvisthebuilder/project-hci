@@ -3,6 +3,7 @@ import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { PwaRegister } from "@/components/shared/PwaRegister";
+import { InstallPrompt } from "@/components/shared/InstallPrompt";
 
 export const metadata: Metadata = {
   title: "SkillBridge | GCTU Student Skill Discovery & Collaboration Platform",
@@ -34,6 +35,7 @@ export default function RootLayout({
         <PwaRegister />
         <ToastProvider>
           <AppProvider>{children}</AppProvider>
+          <InstallPrompt />
         </ToastProvider>
       </body>
     </html>
