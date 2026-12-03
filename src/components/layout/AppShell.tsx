@@ -4,6 +4,7 @@ import React from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Footer } from "@/components/layout/Footer";
+import { PullToRefresh } from "@/components/shared/PullToRefresh";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import Link from "next/link";
@@ -42,9 +43,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, showSidebar = true
       <div className="flex-1 flex max-w-7xl w-full mx-auto pb-16 lg:pb-0">
         {!isPublicLanding && !isAuthPage && showSidebar && isAuthenticated && <Sidebar />}
 
-        <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+        <PullToRefresh>
+          <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-8">
+            {children}
+          </main>
+        </PullToRefresh>
       </div>
 
       {/* Mobile Floating Fluid Glass Bottom Navigation */}
